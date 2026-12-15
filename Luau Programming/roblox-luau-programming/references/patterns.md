@@ -156,7 +156,7 @@ end)
 return table.freeze({ mark = mark })
 ```
 
-Use `UnreliableRemoteEvent` only for loss-tolerant data such as positions that are resent continuously; send must-arrive state through a reliable remote. If the payload is large, pack it into a `buffer`. Whether reusing `dirty` after `FireAllClients` is safe depends on the engine serializing at call time: verify in your Studio before relying on it, and otherwise build a fresh payload per flush (per tick, not per change).
+Use `UnreliableRemoteEvent` only for loss-tolerant data such as positions that are resent continuously; send must-arrive state through a reliable remote. If the payload is large, pack it into a `buffer`. Reusing `dirty` right after `FireAllClients` is safe: the payload is captured at the call (verified in Studio: a table changed immediately after `FireClient` arrived unchanged on the client).
 
 ## Prediction with server authority
 

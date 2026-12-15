@@ -14,7 +14,9 @@ Every deprecated or superseded API in reviewed code is a finding (ID `DEP-n`). F
 | `FindPartOnRay*` | Medium | Legacy raycast API | `workspace:Raycast(origin, direction, params)` |
 | `Region3` part queries (`FindPartsInRegion3*`) | Medium | Legacy spatial query | `GetPartBoundsInBox`, `GetPartBoundsInRadius`, `GetPartsInPart` |
 | `Humanoid:LoadAnimation` | Low | Deprecated on Humanoid | `Animator:LoadAnimation` |
-| `Player:GetMouse()` | Low | Legacy input | `UserInputService`, `ContextActionService` |
+| `Player:GetMouse()` | Low | Legacy input | Input Action System (`InputContext`, `InputAction`); `UserInputService:GetMouseLocation()` for aim |
+| `ContextActionService:BindAction` | Low | Being sunset by Roblox | Input Action System |
+| Motor6D `C0`/`C1` writes on R15 rigs | Medium | Error after the Avatar Joint Upgrade (all R15, February 18, 2027) | `AnimationConstraint.Transform`, `IKControl`; find joints by class |
 | `:connect()` lowercase, `:disconnect()` | Low | Deprecated aliases | `:Connect()`, `:Disconnect()` |
 | `Instance:Remove()` | Low | Leaves connections alive | `Instance:Destroy()` |
 | `game.Workspace` | Low | Style; works | `workspace` |

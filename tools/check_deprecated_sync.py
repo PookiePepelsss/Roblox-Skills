@@ -34,6 +34,7 @@ APIS = [
     ("unpack", "local a, b = unpack(list)"),
     ("getfenv", "local env = getfenv()"),
     ("collectgarbage", 'local kb = collectgarbage("count")'),
+    ("ContextActionService", 'ContextActionService:BindAction("Jump", onJump, false, Enum.KeyCode.Space)'),
     ("SetPartCollisionGroup", 'PhysicsService:SetPartCollisionGroup(part, "Group")'),
 ]
 

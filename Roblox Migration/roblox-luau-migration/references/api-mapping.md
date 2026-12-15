@@ -16,7 +16,11 @@ The behavior column is why migrations break: read it before every swap.
 | `workspace:FindPartOnRay(ray, ignore)` | `workspace:Raycast(origin, direction, params)` | Returns a `RaycastResult` or nil instead of (part, position); ignore lists become `RaycastParams` with `FilterType`; `Ray.Direction` length is the distance |
 | `FindPartsInRegion3*`, `Region3` queries | `GetPartBoundsInBox`, `GetPartBoundsInRadius`, `GetPartsInPart` with `OverlapParams` | Box is CFrame-oriented; filtering through params; max parts setting |
 | `Humanoid:LoadAnimation` | `Animator:LoadAnimation` | Load on the `Animator` under the Humanoid (create it on the server if missing) so animations replicate as expected |
-| `Player:GetMouse()` | `UserInputService` / `ContextActionService`, `UserInputService:GetMouseLocation()`, camera raycasts | `Mouse.Hit` becomes an explicit raycast from the camera; touch and gamepad now need handling |
+| `Player:GetMouse()` | Input Action System for actions; `UserInputService:GetMouseLocation()` and camera raycasts for aim | `Mouse.Hit` becomes an explicit raycast from the camera; touch and gamepad now need handling |
+| `ContextActionService:BindAction` | Input Action System (`InputContext`, `InputAction`, `InputBinding`) | Being sunset. One handler for all devices; the user must enable `Workspace.PlayerScriptsUseInputActionSystem`; higher-priority contexts with Sink replace unbinding |
+| Motor6D `C0`/`C1` edits on R15 | `AnimationConstraint.Transform`, `IKControl` | From February 18, 2027 all R15 avatars use AnimationConstraint joints; `C0`/`C1` writes error and `IsA("Motor6D")` finds nothing. R6 unchanged |
+| `Humanoid.WalkSpeed`/`JumpPower` tweaks, `ChangeState` hacks | Character Controller Library abilities | Recommended for new games; changes movement feel, so migrate deliberately and re-tune |
+| `Sound`, `SoundGroup`, `SoundEffect` | Audio API (`AudioPlayer`, `AudioEmitter`, `AudioListener`, `Wire`) | Different object graph; a rewrite of audio code, not a swap |
 | `:connect()` / `:disconnect()` | `:Connect()` / `:Disconnect()` | None |
 | `Instance:Remove()` | `Instance:Destroy()` | `Destroy` locks the instance and disconnects its events; code that re-parented a removed instance breaks (use `Parent = nil` for that) |
 | `game.Workspace` | `workspace` | None |

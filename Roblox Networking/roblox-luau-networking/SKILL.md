@@ -19,12 +19,18 @@ Most exploits and much of the lag in a Roblox game start at the remotes. This sk
 
 | Limit | Current documented value | Design consequence |
 |---|---|---|
-| `UnreliableRemoteEvent` payload | 1000 bytes; larger payloads are dropped (Studio logs the overage) | Keep unreliable payloads small and fixed-size; buffers help but compression makes size hard to predict |
+| `UnreliableRemoteEvent` payload | 1000 bytes including ~4 bytes of overhead for a buffer argument; larger payloads are dropped and Studio logs the overage (verified in Studio: a 980-byte random buffer arrived, a 1000-byte one was 4 bytes over) | Budget about 990 bytes of incompressible data. Compressible buffers can pass far above the limit (8000 zero bytes arrived), so never rely on compression: real game data rarely compresses that well |
 | Remote request rate | About 500 requests per second per client, shared among remotes of the same type | Batch; one remote per tick per player beats one per change |
 | Ordering | Reliable remotes are ordered and queue behind a lost packet; unreliable ones are neither | Never put must-arrive state on unreliable remotes |
 | Payload costs (community-measured) | Numbers ~9 bytes, Vector3 ~13, booleans ~2, strings 1 byte/char + 2-3 | Quantize and pack hot data into buffers |
 
 Older posts quote a 50 KB/s per-player cap; it is not in the current docs. Budget by measurement (Developer Console network stats, MicroProfiler) instead.
+
+Payloads are captured when you fire: changing or reusing a table right after `FireClient`/`FireAllClients` does not change what the client receives (verified in Studio).
+
+## Server Authority
+
+Roblox now offers a server-authoritative mode (`Workspace.AuthorityMode = Server`) where the server runs the simulation and clients predict and roll back. It blocks speed and fly hacks for default characters without custom checks. For new competitive or physics-heavy games, check its current docs first and prefer it over hand-written movement checks and `SetNetworkOwner` tricks; gameplay then lives in a shared ModuleScript bound with `RunService:BindToSimulation()`, with state in attributes and input from InputActions. The user enables it in Workspace properties; scripts cannot. The registry, schemas, and rate limits here still apply to every remote either way.
 
 ## Workflow
 

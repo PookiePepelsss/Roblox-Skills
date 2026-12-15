@@ -9,6 +9,7 @@ expect perf_bad.luau PERF-01 PERF-02 PERF-04 DEP SEC-07
 expect deprecated.luau "tick()" "spawn()" "delay()" "body mover" "FindPartOnRay" "Animator" "lowercase" "Parent last"
 expect sec_bad.luau SEC-01 SEC-02 SEC-05
 expect pickup_race.luau DUP-10
+expect pickup_destroy.luau DUP-10
 expect dupe_trade.luau SEC-09
 if python3 scripts/scan_luau.py evals/fixtures/pickup_ok.luau | grep -q DUP-10; then echo "pickup_ok false DUP-10"; status=1; fi
 if python3 scripts/scan_luau.py evals/fixtures/clean.luau | grep -v '^--' | grep -q .; then echo "clean.luau produced leads"; status=1; fi

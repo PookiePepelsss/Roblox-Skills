@@ -163,7 +163,7 @@ Source: Creator Docs "Roblox Performance Recommendations" (checked 2026-12-10). 
 - Disable unused states: `humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)`.
 - Pool NPC models that respawn often instead of destroying and recreating them. Spawn only when players are nearby, cull when they leave.
 - Play NPC animations on the client with client-created Animators, ideally only near the player.
-- Avoid changing avatar hierarchies, resizing, or frequent property changes after instantiation. For procedural animation write `Motor6D.Transform`, not `C0`/`C1`.
+- Avoid changing avatar hierarchies, resizing, or frequent property changes after instantiation. For procedural animation, do not assume `Motor6D`: from February 18, 2027 every R15 avatar uses `AnimationConstraint` joints, and writing `C0`/`C1`/`Part0`/`Part1` errors. Find joints by class, set `joint.Transform = offset * joint.Transform` in a client `PreSimulation` handler (skip when `Animator.EvaluationThrottled`), and use `IKControl` for look-at. R6 and saved `Motor6D` rigs are unchanged.
 
 **Memory leaks.** Watch `LuaHeap`, `InstanceCount`, and `PlaceScriptMemory` in the Developer Console; steady growth means a leak. The engine does not destroy `Player` or character connections when a user leaves, so you must:
 

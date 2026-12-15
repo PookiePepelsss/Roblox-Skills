@@ -13,7 +13,7 @@ Use for data sent many times per second (positions, aim, entity state). Do not h
 | string | length + 2-3 |
 | Instance reference | ~6 |
 
-Buffers send their bytes plus small overhead and are compressed for some payloads, so measure the real size in Studio (oversized unreliable payloads log the overage).
+Buffers send their bytes plus about 4 bytes of overhead, and compressible buffers shrink, so measure the real size in Studio: oversized unreliable payloads log how many bytes they went over. Budget unreliable payloads by their uncompressed size (about 990 bytes for one buffer).
 
 ## Packing entity positions
 

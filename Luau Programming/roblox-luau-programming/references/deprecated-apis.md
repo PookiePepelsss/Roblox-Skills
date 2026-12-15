@@ -14,7 +14,10 @@ Check Creator Docs if unsure; Roblox deprecates steadily. Never emit anything in
 | `workspace:FindPartOnRay*` | `workspace:Raycast(origin, direction, params)` |
 | `Region3` queries | `workspace:GetPartBoundsInBox`, `GetPartBoundsInRadius`, `GetPartsInPart` |
 | `Humanoid:LoadAnimation` | `Animator:LoadAnimation` (Animator under the Humanoid) |
-| `Player:GetMouse()` / `PlayerMouse` | `UserInputService`, `ContextActionService`, `UserInputService:GetMouseLocation()` |
+| `Player:GetMouse()` / `PlayerMouse` | Input Action System (`InputContext`, `InputAction`, `InputBinding`) for actions; `UserInputService:GetMouseLocation()` plus a camera raycast for aim |
+| `ContextActionService:BindAction` (being sunset) | Input Action System: `InputContext` in ReplicatedStorage, one `InputBinding` per device, handle `Pressed`/`StateChanged` |
+| `UserInputService.InputBegan` for gameplay actions | Input Action System (keep `UserInputService` for raw input and `PreferredInput` for UI) |
+| Motor6D `C0`/`C1` edits on R15 avatars | `AnimationConstraint` joints and their `Transform` (R15 avatars switch on February 18, 2027) |
 | `signal:connect(f)` (lowercase) | `signal:Connect(f)` |
 | `Instance:Remove()` | `Instance:Destroy()` |
 | `game.Workspace` | `workspace` or `game:GetService("Workspace")` |

@@ -17,7 +17,7 @@ Predict visuals only. Never predict currency, inventory, damage numbers that mat
 
 ## Movement
 
-Roblox replicates character movement from the owning client. Keep server-side sanity checks (speed, teleport distance) from `roblox-luau-programming` `anti-exploit.md`, and own physics on the server for anything that scores.
+With Server Authority enabled (`Workspace.AuthorityMode = Server`), the engine predicts and reconciles default character movement for you; check its current docs and prefer it for new games. Without it, Roblox replicates character movement from the owning client. Keep server-side sanity checks (speed, teleport distance) from `roblox-luau-programming` `anti-exploit.md`, and own physics on the server for anything that scores.
 
 ## Reconciliation of predicted state
 

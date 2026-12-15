@@ -41,8 +41,10 @@ DEPRECATED = [
     (re.compile(r"(?<![\w.])unpack\s*\(|table\.getn"), "Low", "unpack/table.getn: use table.unpack/#t"),
     (re.compile(r"\b(?:getfenv|setfenv)\b"), "Medium", "getfenv/setfenv: deoptimizes the module"),
     (re.compile(r"\bcollectgarbage\s*\("), "Low", "collectgarbage: use gcinfo()"),
+    (re.compile(r"ContextActionService\s*:\s*BindAction"), "Low", "ContextActionService is being sunset: use the Input Action System"),
     (re.compile(r"SetPartCollisionGroup|CreateCollisionGroup"), "Low", "legacy collision group API: use part.CollisionGroup/RegisterCollisionGroup"),
 ]
+CLAIM = re.compile(r"(?i)\b\w*(?:claim|collect|taken|used|debounce|busy|picked)\w*\s*(?:\[[^\]]*\])?\s*=\s*true|SetAttribute\(\s*[\"\'][\w]*(?:claim|collect|taken|used)[\w]*[\"\']\s*,\s*true")
 SEV = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
 
 
@@ -146,11 +148,11 @@ def scan(path: Path):
         if re.search(r"\.Touched\s*:\s*Connect|\.Triggered\s*:\s*Connect", c):
             body = block_from(lines, i)
             grant = next((j for j, bc in body if GRANT_NAMES.search(bc) or re.search(r"[-+]=", bc)), None)
-            removal = next((j for j, bc in body if re.search(r":Destroy\s*\(|\.Parent\s*=\s*nil|claimed|collected|taken", bc, re.I)), None)
-            if grant is not None and removal is None:
-                add(grant + 1, "DUP-10", "High", "touch/prompt handler grants with no claim flag or removal: repeat touches grant again")
-            elif grant is not None and removal > grant and any(YIELD.search(bc) for j, bc in body if grant < j < removal):
-                add(grant + 1, "DUP-10", "High", "grant, then a yield, then removal: a second touch during the yield grants again")
+            # Studio-verified: handlers already queued in the same frame still run after Destroy,
+            # so only a claim flag set before the grant stops repeat grants.
+            claim = next((j for j, bc in body if CLAIM.search(bc)), None)
+            if grant is not None and (claim is None or claim > grant):
+                add(grant + 1, "DUP-10", "High", "touch/prompt handler grants before setting a claim flag: same-frame touches all grant (Destroy does not stop queued handlers)")
         if re.search(r"UpdateAsync\s*\(", c):
             body = block_from(lines, i)
             for j, bc in body:
