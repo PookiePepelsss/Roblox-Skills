@@ -152,9 +152,9 @@ local function commit(wallet: Wallet, transactionId: string, change: Change, lim
 	for _, item in change.addItems or {} do
 		wallet.items[item.id] = table.clone(item)
 	end
+	local order = orderOf(wallet) -- rebuild legacy order before recording, or the new id lands twice
 	local now = os.time()
 	wallet.applied[transactionId] = now
-	local order = orderOf(wallet)
 	order[#order + 1] = transactionId
 	wallet.recent[#wallet.recent + 1] = { id = transactionId, at = now, reason = change.reason }
 	forget(wallet, limits)
