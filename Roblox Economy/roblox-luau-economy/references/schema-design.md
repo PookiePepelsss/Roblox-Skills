@@ -9,6 +9,7 @@ export type PlayerRecord = {
 		stacks: { [string]: number }, -- "Potion" -> 12
 		items: { [string]: { id: string, kind: string, createdAt: number, origin: string } },
 		applied: { [string]: number },
+		appliedOrder: { string }, -- applied ids oldest first; older records get it rebuilt on load
 		recent: { { id: string, at: number, reason: string } },
 	},
 	claims: { [string]: number }, -- "daily" -> last claim os.time(), "code:SUMMER" -> time

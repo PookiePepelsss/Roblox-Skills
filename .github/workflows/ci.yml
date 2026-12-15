@@ -42,6 +42,23 @@ jobs:
           unzip -q luau.zip -d "$RUNNER_TEMP/luau"
           echo "$RUNNER_TEMP/luau" >> "$GITHUB_PATH"
 
+      - name: Unit tests for skill modules (Schema, Ledger)
+        run: bash tools/run_unit_tests.sh
+
+      - name: Install luau-lsp and Roblox type definitions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/lsp"
+          gh release download -R JohnnyMorganz/luau-lsp -p '*linux*x86_64*.zip' -D "$RUNNER_TEMP/lsp" \
+            || gh release download -R JohnnyMorganz/luau-lsp -p '*linux.zip' -D "$RUNNER_TEMP/lsp"
+          unzip -q -o "$RUNNER_TEMP"/lsp/*.zip -d "$RUNNER_TEMP/lsp"
+          chmod +x "$RUNNER_TEMP/lsp/luau-lsp"
+          curl -sSL -o "$RUNNER_TEMP/globalTypes.d.luau" https://luau-lsp.pages.dev/type-definitions/globalTypes.None.d.luau
+
+      - name: Strict type check of skill modules
+        run: python3 tools/typecheck.py "$RUNNER_TEMP/lsp/luau-lsp" "$RUNNER_TEMP/globalTypes.d.luau"
+
       - name: Testing harness self-test (TestKit + Fuzz)
         working-directory: Roblox Testing/roblox-luau-testing
         run: |

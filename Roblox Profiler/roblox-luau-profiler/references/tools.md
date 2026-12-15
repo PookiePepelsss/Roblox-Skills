@@ -29,8 +29,9 @@ local EnemyAI = require(script.Parent.EnemyAI)
 
 EnemyAI.update = Probe.scope("EnemyAI.update", EnemyAI.update)
 Probe.countRemotes(ReplicatedStorage)
-Probe.trackMemory(30, 10)
-Probe.report(10)
+local stopMemory = Probe.trackMemory(30, 10)
+local stopReport = Probe.report(10)
+-- when the investigation ends: stopMemory(); stopReport()
 ```
 
 Gate probes behind a server-side flag; they cost time themselves. Remove them when done.

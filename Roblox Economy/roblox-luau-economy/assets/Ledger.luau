@@ -3,8 +3,6 @@
 -- A change is validated in full, then applied in one synchronous block (no yields),
 -- and recorded by transaction id so a retried transaction is a no-op.
 
-local HttpService = game:GetService("HttpService")
-
 export type ItemRecord = {
 	id: string, -- GUID; ownership moves, the id never repeats
 	kind: string, -- catalog key, e.g. "Sword"
@@ -17,6 +15,7 @@ export type Wallet = {
 	stacks: { [string]: number }, -- stackable kind -> count
 	items: { [string]: ItemRecord }, -- unique items by id
 	applied: { [string]: number }, -- transaction id -> os.time() when applied
+	appliedOrder: { string }, -- the same ids, oldest first, so pruning never scans the map
 	recent: { { id: string, at: number, reason: string } }, -- bounded history for audits
 }
 
@@ -40,11 +39,39 @@ local function isWholeNumber(value: number): boolean
 end
 
 local function newWallet(): Wallet
-	return { balances = {}, stacks = {}, items = {}, applied = {}, recent = {} }
+	return { balances = {}, stacks = {}, items = {}, applied = {}, appliedOrder = {}, recent = {} }
 end
 
-local function newItem(kind: string, origin: string): ItemRecord
-	return { id = HttpService:GenerateGUID(false), kind = kind, createdAt = os.time(), origin = origin }
+-- `id` is for tests and imports; normally a GUID is generated.
+local function newItem(kind: string, origin: string, id: string?): ItemRecord
+	local itemId = id or game:GetService("HttpService"):GenerateGUID(false)
+	return { id = itemId, kind = kind, createdAt = os.time(), origin = origin }
+end
+
+-- Wallets saved before appliedOrder existed get it rebuilt once, oldest first.
+local function orderOf(wallet: Wallet): { string }
+	local existing = (wallet :: any).appliedOrder :: { string }?
+	if existing then
+		return existing
+	end
+	local rebuilt: { string } = {}
+	for id in wallet.applied do
+		rebuilt[#rebuilt + 1] = id
+	end
+	table.sort(rebuilt, function(a: string, b: string): boolean
+		return wallet.applied[a] < wallet.applied[b]
+	end)
+	wallet.appliedOrder = rebuilt
+	return rebuilt
+end
+
+-- Removes the first `count` entries of an array in one shift.
+local function dropFront(list: { any }, count: number)
+	local length = #list
+	table.move(list, count + 1, length, 1)
+	for index = length - count + 1, length do
+		list[index] = nil
+	end
 end
 
 -- Checks the whole change against the wallet without modifying anything.
@@ -94,26 +121,19 @@ local function validate(wallet: Wallet, change: Change, limits: Limits): (boolea
 end
 
 local function forget(wallet: Wallet, limits: Limits)
-	local recent = wallet.recent
-	local excess = #recent - limits.keepRecent
-	if excess > 0 then
-		local count = #recent
-		table.move(recent, excess + 1, count, 1) -- shift once instead of removing from the front repeatedly
-		for index = count - excess + 1, count do
-			recent[index] = nil
-		end
+	local recentExcess = #wallet.recent - limits.keepRecent
+	if recentExcess > 0 then
+		dropFront(wallet.recent, recentExcess)
 	end
-	local count = 0
-	local oldestId: string? = nil
-	local oldestAt = math.huge
-	for id, at in wallet.applied do
-		count += 1
-		if at < oldestAt then
-			oldestAt, oldestId = at, id
+	-- Prune in batches (10% slack) so the shift cost is paid rarely, not on every transaction.
+	local order = orderOf(wallet)
+	local slack = math.max(1, limits.keepApplied // 10)
+	if #order > limits.keepApplied + slack then
+		local excess = #order - limits.keepApplied
+		for index = 1, excess do
+			wallet.applied[order[index]] = nil
 		end
-	end
-	if count > limits.keepApplied and oldestId then
-		wallet.applied[oldestId] = nil
+		dropFront(order, excess)
 	end
 end
 
@@ -134,6 +154,8 @@ local function commit(wallet: Wallet, transactionId: string, change: Change, lim
 	end
 	local now = os.time()
 	wallet.applied[transactionId] = now
+	local order = orderOf(wallet)
+	order[#order + 1] = transactionId
 	wallet.recent[#wallet.recent + 1] = { id = transactionId, at = now, reason = change.reason }
 	forget(wallet, limits)
 end

@@ -2,11 +2,11 @@
 
 ## In-server protocol (`assets/Trade.luau`)
 
-1. Server opens a trade between two loaded players on the same server (never cross-server trades without the protocol below).
+1. Server opens a trade between two loaded players on the same server with a lifetime (`Trade.open(a, b, 120)`). A player can be in one open trade at a time, so the same coins cannot be offered twice. Never cross-server trades without the protocol below.
 2. Each side sets an offer through a validated remote; the server checks ownership now and locks offered items in escrow (an item can be in one open trade).
 3. Any offer change clears both acceptances. Show a short countdown on the client before accept is enabled (social-engineering guard; UX only).
 4. On the second accept, the server re-validates both wallets and applies both sides with `Ledger.applyPair` in one block with no yield.
-5. Leaving, disconnecting, or a failed re-validation cancels and releases locks.
+5. Leaving, disconnecting, a failed re-validation, or the lifetime running out cancels and releases locks. Call `Trade.sweep()` every few seconds from one server loop so abandoned trades free their items even if nobody touches them again.
 
 ## Persisting a committed trade
 
@@ -32,4 +32,6 @@ Every step is idempotent, so a crash at any point resolves to "both sides" or "n
 - Leave between accepts: trade cancelled, locks released.
 - Item removed by another transaction after it was offered: commit re-validation fails, nothing changes.
 - Same trade id applied twice: duplicate, no change.
+- Open a second trade while one is open: refused.
+- Let a trade expire: items are unlocked and can be offered elsewhere.
 - Crash simulation at each persistence step (two-phase): totals across both players unchanged.

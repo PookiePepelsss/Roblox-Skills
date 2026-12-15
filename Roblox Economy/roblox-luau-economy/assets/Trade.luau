@@ -3,8 +3,6 @@
 -- Offers can change only while open; any change clears both acceptances; commit re-validates
 -- ownership and applies both sides through Ledger.applyPair with no yield in between.
 
-local HttpService = game:GetService("HttpService")
-
 local Ledger = require(script.Parent.Ledger)
 
 export type Offer = {
@@ -19,16 +17,23 @@ export type Trade = {
 	offers: { [Player]: Offer },
 	accepted: { [Player]: boolean },
 	state: "open" | "committed" | "cancelled",
+	expiresAt: number, -- os.clock() deadline; an unfinished trade is cancelled after it
 }
 
 -- Item id -> trade id. An item can sit in one open trade at a time.
 local lockedItems: { [string]: string } = {}
+-- Player -> their open trade. One open trade per player, so the same coins cannot be offered twice.
+local openByPlayer: { [Player]: Trade } = {}
+-- Every open trade, for the expiry sweep.
+local openTrades: { [string]: Trade } = {}
 
 local function emptyOffer(): Offer
 	return { balances = {}, stacks = {}, items = {} }
 end
 
-local function releaseLocks(trade: Trade)
+-- Ends a trade's open life: releases item locks and the per-player slots.
+local function close(trade: Trade, state: "committed" | "cancelled")
+	trade.state = state
 	for _, offer in trade.offers do
 		for _, itemId in offer.items do
 			if lockedItems[itemId] == trade.id then
@@ -36,17 +41,59 @@ local function releaseLocks(trade: Trade)
 			end
 		end
 	end
+	for _, player in trade.players do
+		if openByPlayer[player] == trade then
+			openByPlayer[player] = nil
+		end
+	end
+	openTrades[trade.id] = nil
 end
 
-local function open(first: Player, second: Player): Trade
-	assert(first ~= second, "cannot trade with yourself")
-	return {
-		id = HttpService:GenerateGUID(false),
+-- Returns nil plus a reason when either player already has an open trade.
+local function open(first: Player, second: Player, lifetimeSeconds: number): (Trade?, string?)
+	if first == second then
+		return nil, "cannot trade with yourself"
+	end
+	if openByPlayer[first] or openByPlayer[second] then
+		return nil, "a player is already trading"
+	end
+	local trade: Trade = {
+		id = game:GetService("HttpService"):GenerateGUID(false),
 		players = { first, second },
 		offers = { [first] = emptyOffer(), [second] = emptyOffer() },
 		accepted = { [first] = false, [second] = false },
 		state = "open",
+		expiresAt = os.clock() + lifetimeSeconds,
 	}
+	openByPlayer[first] = trade
+	openByPlayer[second] = trade
+	openTrades[trade.id] = trade
+	return trade, nil
+end
+
+local function cancel(trade: Trade)
+	if trade.state == "open" then
+		close(trade, "cancelled")
+	end
+end
+
+-- An expired trade is cancelled the next time anyone touches it, and by the sweep.
+local function isLive(trade: Trade): boolean
+	if trade.state ~= "open" then
+		return false
+	end
+	if os.clock() > trade.expiresAt then
+		cancel(trade)
+		return false
+	end
+	return true
+end
+
+-- Call every few seconds from one server loop: cancels abandoned trades and frees their items.
+local function sweep()
+	for _, trade in openTrades do
+		isLive(trade)
+	end
 end
 
 local function isPositiveWhole(value: number): boolean
@@ -56,7 +103,7 @@ end
 -- Replaces a player's offer after checking they own everything in it right now.
 -- `offer` must already be schema-validated (types) by the network layer.
 local function setOffer(trade: Trade, player: Player, offer: Offer, wallet: Ledger.Wallet): (boolean, string?)
-	if trade.state ~= "open" or trade.offers[player] == nil then
+	if not isLive(trade) or trade.offers[player] == nil then
 		return false, "trade not open for this player"
 	end
 	for currency, amount in offer.balances do
@@ -96,13 +143,6 @@ local function setOffer(trade: Trade, player: Player, offer: Offer, wallet: Ledg
 	return true, nil
 end
 
-local function cancel(trade: Trade)
-	if trade.state == "open" then
-		trade.state = "cancelled"
-		releaseLocks(trade)
-	end
-end
-
 -- Builds one side's ledger change: lose what you offer, gain what the other side offers.
 local function changeFor(give: Offer, receive: Offer, receiverItems: { Ledger.ItemRecord }): Ledger.Change
 	local balances: { [string]: number } = {}
@@ -131,7 +171,7 @@ end
 -- Marks acceptance; when both have accepted, commits atomically in memory.
 -- Returns "waiting", "committed", or a failure reason. The caller then persists (see trading.md).
 local function accept(trade: Trade, player: Player, wallets: { [Player]: Ledger.Wallet }, limits: Ledger.Limits): string
-	if trade.state ~= "open" or trade.accepted[player] == nil then
+	if not isLive(trade) or trade.accepted[player] == nil then
 		return "trade not open"
 	end
 	trade.accepted[player] = true
@@ -166,8 +206,7 @@ local function accept(trade: Trade, player: Player, wallets: { [Player]: Ledger.
 		cancel(trade)
 		return reason or "trade failed"
 	end
-	trade.state = "committed"
-	releaseLocks(trade)
+	close(trade, "committed")
 	return "committed"
 end
 
@@ -180,6 +219,7 @@ end
 
 return table.freeze({
 	open = open,
+	sweep = sweep,
 	setOffer = setOffer,
 	accept = accept,
 	cancel = cancel,

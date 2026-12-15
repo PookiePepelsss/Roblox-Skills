@@ -13,20 +13,21 @@ local remoteCounts: { [string]: number } = {}
 
 local Probe = {}
 
+-- Shared by every scope, so a wrapped call allocates no closure of its own.
+local function finishScope(stat: Stat, started: number, ...: any): ...any
+	stat.seconds += os.clock() - started
+	stat.calls += 1
+	debug.profileend()
+	return ...
+end
+
 -- Returns a wrapped function: same behavior, plus a MicroProfiler label and timing.
 function Probe.scope<A..., R...>(label: string, fn: (A...) -> R...): (A...) -> R...
 	local stat: Stat = { calls = 0, seconds = 0 }
 	stats[label] = stat
 	return function(...: A...): R...
 		debug.profilebegin(label)
-		local started = os.clock()
-		local function finish(...: R...): R...
-			stat.seconds += os.clock() - started
-			stat.calls += 1
-			debug.profileend()
-			return ...
-		end
-		return finish(fn(...))
+		return finishScope(stat, os.clock(), fn(...))
 	end
 end
 
@@ -48,9 +49,11 @@ function Probe.countRemotes(root: Instance)
 end
 
 -- Prints and resets totals every `intervalSeconds`: per-scope average time and per-remote call rates.
-function Probe.report(intervalSeconds: number)
+-- Returns a function that stops the report loop.
+function Probe.report(intervalSeconds: number): () -> ()
+	local running = true
 	task.spawn(function()
-		while true do
+		while running do
 			task.wait(intervalSeconds)
 			for label, stat in stats do
 				if stat.calls > 0 then
@@ -67,14 +70,18 @@ function Probe.report(intervalSeconds: number)
 			end
 		end
 	end)
+	return function()
+		running = false
+	end
 end
 
--- Samples Luau heap (KB) on an interval and warns when it keeps rising.
-function Probe.trackMemory(intervalSeconds: number, samplesToJudge: number)
+-- Samples Luau heap (KB) on an interval and warns when it keeps rising. Returns a stop function.
+function Probe.trackMemory(intervalSeconds: number, samplesToJudge: number): () -> ()
+	local running = true
 	task.spawn(function()
 		local rising = 0
 		local previous = collectgarbage("count")
-		while true do
+		while running do
 			task.wait(intervalSeconds)
 			local current = collectgarbage("count")
 			rising = if current > previous then rising + 1 else 0
@@ -85,6 +92,9 @@ function Probe.trackMemory(intervalSeconds: number, samplesToJudge: number)
 			previous = current
 		end
 	end)
+	return function()
+		running = false
+	end
 end
 
 return table.freeze(Probe)
