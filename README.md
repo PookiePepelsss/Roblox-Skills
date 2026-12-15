@@ -1,0 +1,28 @@
+# Roblox Skills
+
+Claude skills for Roblox development. Each folder holds the skill's source and a packaged `.skill` file.
+
+| Folder | Skill | What it does |
+|---|---|---|
+| `Luau Programming` | `roblox-luau-programming` | Writes and fixes strictly typed, optimized, secure Luau: DataStores with session locking, validated remotes, anti-exploit, performance patterns |
+| `Luau Reviewer` | `roblox-luau-reviewer` | Read-only audit for dupe exploits, security holes, performance problems, and deprecated APIs; ranked findings with stable IDs |
+| `Roblox Testing` | `roblox-luau-testing` | Runs code to prove bugs: automated tests, remote fuzzing, race and dupe tests, DataStore failure simulation, benchmarks, CI |
+
+## How they work together
+
+1. **Review** finds issues (`DUP-1`, `SEC-2`, ...) without running anything.
+2. **Testing** writes a failing test for each finding and runs it.
+3. **Programming** fixes the code, citing the IDs.
+4. **Testing** re-runs the tests; **Review** re-checks the changed files.
+
+## Install
+
+Download a `.skill` file and add it as a skill in Claude (where your plan and organization allow uploading skills), or copy the source folder into your skills directory.
+
+## Editing
+
+Edit the source folder, then run `bash tools/build.sh` to rebuild the `.skill` packages. CI checks that packages match sources, that the deprecated-API lists in all skills agree, and runs each skill's self-test.
+
+## Limits
+
+The scanners and linters are heuristic. Review and tests reduce exploits; they cannot prove there are none.
