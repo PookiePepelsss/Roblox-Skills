@@ -2,15 +2,16 @@
 -- Minimal zero-dependency test runner: describe/it/expect.
 -- Runs anywhere Luau runs (Studio, execute_luau, Open Cloud Luau Execution, Lune).
 -- Tests may yield; each runs inside pcall, so one failure never stops the suite.
+-- Matchers use dot calls: expect(actual).toBe(expected), expect(actual).never.toBe(other).
 
 export type Expectation = {
-	toBe: (self: Expectation, expected: any) -> (),
-	toEqual: (self: Expectation, expected: any) -> (),
-	toBeNear: (self: Expectation, expected: number, tolerance: number?) -> (),
-	toBeNil: (self: Expectation) -> (),
-	toBeTruthy: (self: Expectation) -> (),
-	toBeType: (self: Expectation, typeName: string) -> (),
-	toThrow: (self: Expectation, pattern: string?) -> (),
+	toBe: (expected: any) -> (),
+	toEqual: (expected: any) -> (),
+	toBeNear: (expected: number, tolerance: number?) -> (),
+	toBeNil: () -> (),
+	toBeTruthy: () -> (),
+	toBeType: (typeName: string) -> (),
+	toThrow: (pattern: string?) -> (),
 	never: Expectation,
 }
 
@@ -65,26 +66,26 @@ local function makeExpectation(actual: any, negated: boolean): Expectation
 	end
 
 	local expectation = {} :: any
-	function expectation.toBe(_, expected: any)
+	function expectation.toBe(expected: any)
 		check(actual == expected, `{format(actual)} to be {format(expected)}`)
 	end
-	function expectation.toEqual(_, expected: any)
+	function expectation.toEqual(expected: any)
 		check(deepEqual(actual, expected, {}), `{format(actual)} to deep-equal {format(expected)}`)
 	end
-	function expectation.toBeNear(_, expected: number, tolerance: number?)
+	function expectation.toBeNear(expected: number, tolerance: number?)
 		local within = type(actual) == "number" and math.abs(actual - expected) <= (tolerance or 1e-6)
 		check(within, `{format(actual)} to be within {tolerance or 1e-6} of {expected}`)
 	end
-	function expectation.toBeNil(_)
+	function expectation.toBeNil()
 		check(actual == nil, `{format(actual)} to be nil`)
 	end
-	function expectation.toBeTruthy(_)
+	function expectation.toBeTruthy()
 		check(not not actual, `{format(actual)} to be truthy`)
 	end
-	function expectation.toBeType(_, typeName: string)
+	function expectation.toBeType(typeName: string)
 		check(typeof(actual) == typeName, `type {typeof(actual)} to be {typeName}`)
 	end
-	function expectation.toThrow(_, pattern: string?)
+	function expectation.toThrow(pattern: string?)
 		assert(type(actual) == "function", "toThrow needs a function")
 		local ok, err = pcall(actual)
 		local matched = not ok and (pattern == nil or string.find(tostring(err), pattern, 1, true) ~= nil)
