@@ -40,6 +40,7 @@ DEPRECATED = [
     (re.compile(r"game\.Workspace"), "Low", "game.Workspace: use workspace"),
     (re.compile(r"(?<![\w.])unpack\s*\(|table\.getn"), "Low", "unpack/table.getn: use table.unpack/#t"),
     (re.compile(r"\b(?:getfenv|setfenv)\b"), "Medium", "getfenv/setfenv: deoptimizes the module"),
+    (re.compile(r"\bcollectgarbage\s*\("), "Low", "collectgarbage: use gcinfo()"),
     (re.compile(r"SetPartCollisionGroup|CreateCollisionGroup"), "Low", "legacy collision group API: use part.CollisionGroup/RegisterCollisionGroup"),
 ]
 SEV = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}

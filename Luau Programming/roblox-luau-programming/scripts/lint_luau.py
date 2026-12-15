@@ -35,6 +35,7 @@ DEPRECATED = [
     (re.compile(r":disconnect\s*\("), ":disconnect -> :Disconnect"),
     (re.compile(r":Remove\s*\(\s*\)"), "Instance:Remove -> Destroy"),
     (re.compile(r"\b(?:getfenv|setfenv)\b"), "getfenv/setfenv banned"),
+    (re.compile(r"\bcollectgarbage\s*\("), "collectgarbage -> gcinfo"),
     (re.compile(r"SetPartCollisionGroup|CreateCollisionGroup"), "collision group API -> part.CollisionGroup/RegisterCollisionGroup"),
 ]
 HOT_SIGNALS = re.compile(r"(?:Heartbeat|RenderStepped|PreRender|PreSimulation|PostSimulation|Stepped)\s*:\s*Connect\s*\(|BindToRenderStep\s*\(")

@@ -2,7 +2,7 @@
 -- Investigation probes. Gate behind a flag and remove when the investigation ends.
 -- Probe.scope wraps a function with a MicroProfiler tag and accumulates its time.
 -- Probe.countRemotes counts server-received remote calls per remote name.
--- Probe.trackMemory samples Luau heap size to show growth over time.
+-- Probe.trackMemory samples Luau heap size (gcinfo, KB) to show growth over time.
 
 local Players = game:GetService("Players")
 
@@ -80,10 +80,10 @@ function Probe.trackMemory(intervalSeconds: number, samplesToJudge: number): () 
 	local running = true
 	task.spawn(function()
 		local rising = 0
-		local previous = collectgarbage("count")
+		local previous = gcinfo()
 		while running do
 			task.wait(intervalSeconds)
-			local current = collectgarbage("count")
+			local current = gcinfo()
 			rising = if current > previous then rising + 1 else 0
 			if rising >= samplesToJudge then
 				warn(string.format("[Probe] Luau heap rose %d samples in a row: %.0f KB", rising, current))

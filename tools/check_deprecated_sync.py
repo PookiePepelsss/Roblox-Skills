@@ -33,6 +33,7 @@ APIS = [
     ("game.Workspace", "local w = game.Workspace"),
     ("unpack", "local a, b = unpack(list)"),
     ("getfenv", "local env = getfenv()"),
+    ("collectgarbage", 'local kb = collectgarbage("count")'),
     ("SetPartCollisionGroup", 'PhysicsService:SetPartCollisionGroup(part, "Group")'),
 ]
 

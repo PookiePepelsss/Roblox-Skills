@@ -15,7 +15,7 @@ local Race = {}
 -- Put a yield inside the action (or the code under test) to reproduce real interleaving.
 function Race.run(copies: number, action: (index: number) -> any, scheduler: TaskLibrary?): { Outcome }
 	local taskLib: TaskLibrary = scheduler or (task :: any)
-	local outcomes: { Outcome } = table.create(copies)
+	local outcomes = table.create(copies) :: { Outcome }
 	local remaining = copies
 	local waiting = coroutine.running()
 	local suspended = false

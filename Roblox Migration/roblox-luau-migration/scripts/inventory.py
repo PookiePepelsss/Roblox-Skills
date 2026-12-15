@@ -27,6 +27,7 @@ CHECKS = [
     ("game.Workspace", re.compile(r"game\.Workspace")),
     ("unpack/getn", re.compile(r"(?<![\w.])unpack\s*\(|table\.getn")),
     ("getfenv/setfenv", re.compile(r"\b(?:getfenv|setfenv)\b")),
+    ("collectgarbage", re.compile(r"\bcollectgarbage\s*\(")),
     ("collision group API", re.compile(r"SetPartCollisionGroup|CreateCollisionGroup")),
     ("loadstring", re.compile(r"\bloadstring\b")),
     ("SetAsync", re.compile(r"\bSetAsync\s*\(")),

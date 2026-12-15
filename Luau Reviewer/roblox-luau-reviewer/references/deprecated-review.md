@@ -19,6 +19,7 @@ Every deprecated or superseded API in reviewed code is a finding (ID `DEP-n`). F
 | `Instance:Remove()` | Low | Leaves connections alive | `Instance:Destroy()` |
 | `game.Workspace` | Low | Style; works | `workspace` |
 | `unpack`, `table.getn` | Low | Legacy globals | `table.unpack`, `#t` |
+| `collectgarbage` | Low | Deprecated in Roblox's type definitions | `gcinfo()` for heap size in KB |
 | `getfenv`, `setfenv` | Medium | Deoptimize the whole module | Restructure |
 | `loadstring` | Critical (security) | Arbitrary code execution | Remove |
 | `PhysicsService:SetPartCollisionGroup`, `CreateCollisionGroup` | Low | Deprecated | `part.CollisionGroup`, `RegisterCollisionGroup` |

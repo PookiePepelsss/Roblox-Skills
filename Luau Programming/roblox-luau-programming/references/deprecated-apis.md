@@ -19,6 +19,7 @@ Check Creator Docs if unsure; Roblox deprecates steadily. Never emit anything in
 | `Instance:Remove()` | `Instance:Destroy()` |
 | `game.Workspace` | `workspace` or `game:GetService("Workspace")` |
 | `unpack`, `table.getn` | `table.unpack`, `#t` |
+| `collectgarbage("count")` | `gcinfo()` |
 | `getfenv`, `setfenv`, `loadstring` | Restructure. `loadstring` is banned outright (security) |
 | `PhysicsService:SetPartCollisionGroup` / `CreateCollisionGroup` | `part.CollisionGroup = "Name"` and `PhysicsService:RegisterCollisionGroup` |
 | `RenderStepped` for non-camera work | `RunService:BindToRenderStep` for camera/character visuals; `Heartbeat` for the rest |

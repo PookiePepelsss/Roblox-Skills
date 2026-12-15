@@ -74,17 +74,18 @@ function Schema.array(inner: Validator, maxLength: number): Validator
 		if type(value) ~= "table" or getmetatable(value) ~= nil then
 			return false
 		end
+		local list = value :: { [any]: any }
 		local count = 0
-		for key in value do
+		for key in list do
 			count += 1
 			if type(key) ~= "number" or count > maxLength then
 				return false
 			end
 		end
-		if count ~= #value then
+		if count ~= #list then
 			return false
 		end
-		for _, element in value do
+		for _, element in list do
 			if not inner(element) then
 				return false
 			end
@@ -99,13 +100,14 @@ function Schema.struct(fields: { [string]: Validator }): Validator
 		if type(value) ~= "table" or getmetatable(value) ~= nil then
 			return false
 		end
-		for key in value do
+		local record = value :: { [any]: any }
+		for key in record do
 			if type(key) ~= "string" or fields[key] == nil then
 				return false
 			end
 		end
 		for name, validate in fields do
-			if not validate(value[name]) then
+			if not validate(record[name]) then
 				return false
 			end
 		end

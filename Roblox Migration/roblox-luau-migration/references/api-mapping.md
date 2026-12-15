@@ -21,6 +21,7 @@ The behavior column is why migrations break: read it before every swap.
 | `Instance:Remove()` | `Instance:Destroy()` | `Destroy` locks the instance and disconnects its events; code that re-parented a removed instance breaks (use `Parent = nil` for that) |
 | `game.Workspace` | `workspace` | None |
 | `unpack`, `table.getn` | `table.unpack`, `#t` | None |
+| `collectgarbage("count")` | `gcinfo()` | Same value (KB); other `collectgarbage` options never worked in Roblox |
 | `getfenv` / `setfenv` | Explicit module requires and parameters | Usually a design change; schedule separately |
 | `PhysicsService:SetPartCollisionGroup` / `CreateCollisionGroup` | `part.CollisionGroup = name`, `PhysicsService:RegisterCollisionGroup` | Group must be registered before use |
 | Legacy chat APIs | `TextChatService` | Different events and filtering; a feature rewrite, not a swap |

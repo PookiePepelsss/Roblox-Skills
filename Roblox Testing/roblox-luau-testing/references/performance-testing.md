@@ -26,7 +26,7 @@ Assert against a budget derived from the frame: a per-frame system that must fit
 
 ## Allocation and leaks
 
-- Allocation per call: read `collectgarbage("count")` (KB; Roblox allows only the "count" option) before and after many iterations. GC can run mid-measurement, so repeat and take the minimum, and treat it as a rough signal.
+- Allocation per call: read `gcinfo()` (Luau heap in KB) before and after many iterations. `collectgarbage("count")` is deprecated in Roblox's type definitions; use `gcinfo()`. GC can run mid-measurement, so repeat and take the minimum, and treat it as a rough signal.
 - Leaks: simulate join/leave cycles (call the PlayerAdded and PlayerRemoving handlers with fake players 1000 times); per-player tables and connection lists must return to their starting size.
 - In a live Studio session, watch the Developer Console `LuaHeap` and `InstanceCount`, and profile with the MicroProfiler and `debug.profilebegin`/`debug.profileend` tags.
 
