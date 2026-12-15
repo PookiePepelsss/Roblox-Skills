@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Fails when a .skill package does not match its source folder (someone edited one but not the other).
+# Fails when a .skill package does not match its source folder (one edited without the other).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 status=0
-for pair in "Luau Programming:roblox-luau-programming" "Luau Reviewer:roblox-luau-reviewer" "Roblox Testing:roblox-luau-testing"; do
+while IFS= read -r pair; do
+  [ -z "$pair" ] && continue
   folder="${pair%%:*}"; skill="${pair##*:}"
   tmp=$(mktemp -d)
   unzip -q "$folder/$skill.skill" -d "$tmp"
@@ -12,7 +13,7 @@ for pair in "Luau Programming:roblox-luau-programming" "Luau Reviewer:roblox-lua
     diff -rq -x __pycache__ "$tmp/$skill" "$folder/$skill" || true
     status=1
   fi
-  rm -rf "$tmp"
-done
+  rm -r "${tmp:?}"
+done < tools/skills.txt
 [ $status -eq 0 ] && echo "packages match sources"
 exit $status

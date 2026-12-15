@@ -55,6 +55,8 @@ The three Roblox skills form one loop, keyed by stable IDs so each step refers t
 
 Skip steps the user does not want; never mark an ID closed without its test passing or a re-review confirming it.
 
+Specialized skills in the same family: `roblox-luau-networking` (remote layer and replication), `roblox-luau-economy` (currency, items, trades, receipts), `roblox-luau-profiler` (runtime measurement), `roblox-luau-migration` (upgrading old code).
+
 ## Handoff
 
 End every report with the handoff block from the report template: the finding IDs to fix, in priority order, the files, and a ready-to-paste instruction that tells the user to run the fixes with the `roblox-luau-programming` skill (which loads the matching reference: `datastore-and-saving.md`, `anti-exploit.md`, `performance.md`, `patterns.md`). If that skill is not installed, say so, point to github.com/PookiePepelsss/Roblox-Skills, and give the fix direction from each finding instead.

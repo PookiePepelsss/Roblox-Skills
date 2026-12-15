@@ -45,6 +45,19 @@ DEPRECATED = [
 SEV = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
 
 
+def handlers_take_payload(joined: str) -> bool:
+    """False when every OnServerEvent handler is an inline function with at most the player parameter."""
+    connects = re.findall(r"OnServerEvent\s*:\s*Connect\s*\(\s*(function\s*\(([^)]*)\))?", joined)
+    if not connects:
+        return False
+    for whole, params in connects:
+        if not whole:
+            return True  # named handler: cannot see its parameters
+        if len([p for p in params.split(",") if p.strip()]) > 1:
+            return True
+    return False
+
+
 def strip(line: str) -> str:
     return re.sub(r"--(?!!).*", "", line)
 
@@ -90,9 +103,9 @@ def scan(path: Path):
         add(first(r"\bloadstring\b"), "SEC-01", "Critical", "loadstring: arbitrary code execution")
     if ":InvokeClient" in joined:
         add(first(r":InvokeClient"), "SEC-02", "High", "InvokeClient: a malicious client can hang the server thread")
-    if "OnServerEvent" in joined and not re.search(r"\b(?:typeof|type)\s*\(", joined):
+    if "OnServerEvent" in joined and handlers_take_payload(joined) and not re.search(r"\b(?:typeof|type)\s*\(|\bvalidate\w*\s*\(|\bSchema\.", joined):
         add(first(r"OnServerEvent"), "SEC-03", "High", "remote handler with no typeof/type validation")
-    if "OnServerEvent" in joined and not re.search(r"(?i)rate|limit|cooldown|debounce|tryConsume|lastFire|throttle", joined):
+    if "OnServerEvent" in joined and handlers_take_payload(joined) and not re.search(r"(?i)rate|limit|cooldown|debounce|tryConsume|lastFire|throttle|burst|perSecond", joined):
         add(first(r"OnServerEvent"), "SEC-09", "Medium", "remote handler with no visible rate limit or cooldown")
     m = CLIENT_PARAM.search(joined)
     if m:
@@ -156,7 +169,7 @@ def scan(path: Path):
                 if seen:
                     break
         if re.search(r"\bwhile\s+(?:true|task\.wait\s*\(\s*\))", c) and any(re.search(r"(?<![\w.:])(?:task\.)?wait\s*\(", x) for x in code[i : i + 4]):
-            add(i + 1, "PERF-02", "Medium", "polling loop: use a signal or tag event if one exists")
+            add(i + 1, "PERF-02", "Medium", "loop with wait: if it polls for a state change, use a signal; a fixed-interval timer is fine")
         if re.search(r"table\.insert\s*\([^,]+,\s*1\s*,|table\.remove\s*\([^,)]+,\s*1\s*\)", c):
             add(i + 1, "PERF-04", "Medium", "front insert/remove is O(n): use a head index or swap-remove")
         if re.search(r"(?:Heartbeat|RenderStepped|Stepped)\s*:\s*Connect", c):

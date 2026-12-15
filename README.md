@@ -7,6 +7,10 @@ Claude skills for Roblox development. Each folder holds the skill's source and a
 | `Luau Programming` | `roblox-luau-programming` | Writes and fixes strictly typed, optimized, secure Luau: DataStores with session locking, validated remotes, anti-exploit, performance patterns |
 | `Luau Reviewer` | `roblox-luau-reviewer` | Read-only audit for dupe exploits, security holes, performance problems, and deprecated APIs; ranked findings with stable IDs |
 | `Roblox Testing` | `roblox-luau-testing` | Runs code to prove bugs: automated tests, remote fuzzing, race and dupe tests, DataStore failure simulation, benchmarks, CI |
+| `Roblox Networking` | `roblox-luau-networking` | One typed remote registry with schema validation and rate limits, batched delta replication, buffer packing, prediction |
+| `Roblox Economy` | `roblox-luau-economy` | Dupe-proof currency and items: atomic idempotent ledger, unique item ids, escrow trades, receipts, audits |
+| `Roblox Profiler` | `roblox-luau-profiler` | Measures lag, heartbeat drops, ping, and memory leaks with the MicroProfiler and Developer Console, then hands a measured fix plan over |
+| `Roblox Migration` | `roblox-luau-migration` | Upgrades old games in safe steps: deprecated APIs, strict mode, data-safe save migration, TestEZ to Jest |
 
 ## How they work together
 
@@ -15,13 +19,15 @@ Claude skills for Roblox development. Each folder holds the skill's source and a
 3. **Programming** fixes the code, citing the IDs.
 4. **Testing** re-runs the tests; **Review** re-checks the changed files.
 
+The four specialized skills build or measure one area each and feed the same loop.
+
 ## Install
 
 Download a `.skill` file and add it as a skill in Claude (where your plan and organization allow uploading skills), or copy the source folder into your skills directory.
 
 ## Editing
 
-Edit the source folder, then run `bash tools/build.sh` to rebuild the `.skill` packages. CI checks that packages match sources, that the deprecated-API lists in all skills agree, and runs each skill's self-test.
+Edit the source folder, then run `bash tools/build.sh` to rebuild the `.skill` packages. To add a skill, add a line to `tools/skills.txt`. CI checks that packages match sources, that all skill code passes the linter, that the deprecated-API lists agree, and runs each skill's self-test.
 
 ## Limits
 

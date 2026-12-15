@@ -105,6 +105,8 @@ The three Roblox skills form one loop, keyed by stable IDs so each step refers t
 
 Skip steps the user does not want; never mark an ID closed without its test passing or a re-review confirming it.
 
+Specialized skills in the same family: `roblox-luau-networking` (remote layer and replication), `roblox-luau-economy` (currency, items, trades, receipts), `roblox-luau-profiler` (runtime measurement), `roblox-luau-migration` (upgrading old code).
+
 When fixing review or test findings: fix in ID order, keep each fix minimal, list `ID: what changed` in the reply, and ask for the tests to be re-run.
 
 ## Self-check (before replying)

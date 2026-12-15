@@ -12,9 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -23,6 +23,12 @@ jobs:
 
       - name: Reviewer scanner self-test
         run: bash "Luau Reviewer/roblox-luau-reviewer/scripts/selftest.sh"
+
+      - name: Migration inventory self-test
+        run: bash "Roblox Migration/roblox-luau-migration/scripts/selftest.sh"
+
+      - name: All skill code passes the linter
+        run: bash tools/lint_all.sh
 
       - name: Deprecated-API lists in sync
         run: python3 tools/check_deprecated_sync.py

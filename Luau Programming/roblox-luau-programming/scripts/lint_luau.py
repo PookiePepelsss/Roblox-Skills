@@ -49,6 +49,19 @@ ALLOC = [
 CLIENT_NAMES = re.compile(r"OnServerEvent\s*:\s*Connect\s*\(\s*function\s*\(\s*\w+\s*,[^)]*\b(damage|dmg|amount|price|cost|reward|coins?|userid|key|datastorekey|result)\b", re.I)
 
 
+def handlers_take_payload(joined: str) -> bool:
+    """False when every OnServerEvent handler is an inline function with at most the player parameter."""
+    connects = re.findall(r"OnServerEvent\s*:\s*Connect\s*\(\s*(function\s*\(([^)]*)\))?", joined)
+    if not connects:
+        return False
+    for whole, params in connects:
+        if not whole:
+            return True  # named handler: cannot see its parameters
+        if len([p for p in params.split(",") if p.strip()]) > 1:
+            return True
+    return False
+
+
 def blocks_of(path: Path):
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".md":
@@ -126,7 +139,7 @@ def check(name: str, src: str):
     if re.search(r"\b(?:UpdateAsync|GetAsync|SetAsync|RequestAsync|IncrementAsync)\s*\(", joined):
         if "pcall" not in joined and not re.search(r"\b[Rr]etry\b", joined):
             problems.append("external call (DataStore/HTTP) with no pcall or retry wrapper")
-    if "OnServerEvent" in joined and not re.search(r"\b(?:typeof|type)\s*\(", joined):
+    if "OnServerEvent" in joined and handlers_take_payload(joined) and not re.search(r"\b(?:typeof|type)\s*\(|\bvalidate\w*\s*\(|\bSchema\.", joined):
         problems.append("remote handler with no typeof/type validation")
 
     uses_export = re.search(r"^export\s+(?:local|const|function)\b", src, re.M)
