@@ -11,6 +11,7 @@ Claude skills for Roblox development. Each folder holds the skill's source and a
 | `Roblox Economy` | `roblox-luau-economy` | Dupe-proof currency and items: atomic idempotent ledger, unique item ids, escrow trades, receipts, audits |
 | `Roblox Profiler` | `roblox-luau-profiler` | Measures lag, heartbeat drops, ping, and memory leaks with the MicroProfiler and Developer Console, then hands a measured fix plan over |
 | `Roblox Migration` | `roblox-luau-migration` | Upgrades old games in safe steps: deprecated APIs, strict mode, data-safe save migration, TestEZ to Jest |
+| `Roblox Cross-Server` | `roblox-luau-crossserver` | Teleports with ReservedServerId, party teleports, MemoryStore matchmaking and locks, MessagingService events, all idempotent and within limits |
 
 ## How they work together
 

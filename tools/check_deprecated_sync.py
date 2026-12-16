@@ -35,6 +35,8 @@ APIS = [
     ("getfenv", "local env = getfenv()"),
     ("collectgarbage", 'local kb = collectgarbage("count")'),
     ("ContextActionService", 'ContextActionService:BindAction("Jump", onJump, false, Enum.KeyCode.Space)'),
+    ("ReserveServerAsync", "local code = TeleportService:ReserveServerAsync(placeId)"),
+    ("TeleportPartyAsync", "TeleportService:TeleportPartyAsync(placeId, players)"),
     ("SetPartCollisionGroup", 'PhysicsService:SetPartCollisionGroup(part, "Group")'),
 ]
 

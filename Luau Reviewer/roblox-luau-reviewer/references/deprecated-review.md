@@ -21,6 +21,8 @@ Every deprecated or superseded API in reviewed code is a finding (ID `DEP-n`). F
 | `Instance:Remove()` | Low | Leaves connections alive | `Instance:Destroy()` |
 | `game.Workspace` | Low | Style; works | `workspace` |
 | `unpack`, `table.getn` | Low | Legacy globals | `table.unpack`, `#t` |
+| `ReserveServerAsync`, `ReservedServerAccessCode`, `ShouldReserveServer` | Low | Deprecated reserved-server flow | `TeleportOptions.ReservedServerId` with a stored GUID |
+| `TeleportPartyAsync` | Low | Deprecated | One `TeleportAsync` call listing every party member |
 | `collectgarbage` | Low | Deprecated in Roblox's type definitions | `gcinfo()` for heap size in KB |
 | `getfenv`, `setfenv` | Medium | Deoptimize the whole module | Restructure |
 | `loadstring` | Critical (security) | Arbitrary code execution | Remove |

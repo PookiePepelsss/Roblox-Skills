@@ -42,6 +42,8 @@ DEPRECATED = [
     (re.compile(r"\b(?:getfenv|setfenv)\b"), "Medium", "getfenv/setfenv: deoptimizes the module"),
     (re.compile(r"\bcollectgarbage\s*\("), "Low", "collectgarbage: use gcinfo()"),
     (re.compile(r"ContextActionService\s*:\s*BindAction"), "Low", "ContextActionService is being sunset: use the Input Action System"),
+    (re.compile(r"ReserveServerAsync|ReservedServerAccessCode|ShouldReserveServer"), "Low", "deprecated reserved-server flow: use TeleportOptions.ReservedServerId"),
+    (re.compile(r"TeleportPartyAsync"), "Low", "TeleportPartyAsync is deprecated: one TeleportAsync with all members"),
     (re.compile(r"SetPartCollisionGroup|CreateCollisionGroup"), "Low", "legacy collision group API: use part.CollisionGroup/RegisterCollisionGroup"),
 ]
 CLAIM = re.compile(r"(?i)\b\w*(?:claim|collect|taken|used|debounce|busy|picked)\w*\s*(?:\[[^\]]*\])?\s*=\s*true|SetAttribute\(\s*[\"\'][\w]*(?:claim|collect|taken|used)[\w]*[\"\']\s*,\s*true")

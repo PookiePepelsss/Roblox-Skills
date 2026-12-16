@@ -25,6 +25,8 @@ The behavior column is why migrations break: read it before every swap.
 | `Instance:Remove()` | `Instance:Destroy()` | `Destroy` locks the instance and disconnects its events; code that re-parented a removed instance breaks (use `Parent = nil` for that) |
 | `game.Workspace` | `workspace` | None |
 | `unpack`, `table.getn` | `table.unpack`, `#t` | None |
+| `ReserveServerAsync` + `ReservedServerAccessCode` / `ShouldReserveServer` | `TeleportOptions.ReservedServerId = HttpService:GenerateGUID(false)` | `ReserveServerAsync` only generated a GUID; store the id to reach the same server again. Existing access-code servers keep working |
+| `TeleportPartyAsync` | `TeleportAsync` with every member in one call | Party members in other servers need a cross-server hint (see `roblox-luau-crossserver`) |
 | `collectgarbage("count")` | `gcinfo()` | Same value (KB); other `collectgarbage` options never worked in Roblox |
 | `getfenv` / `setfenv` | Explicit module requires and parameters | Usually a design change; schedule separately |
 | `PhysicsService:SetPartCollisionGroup` / `CreateCollisionGroup` | `part.CollisionGroup = name`, `PhysicsService:RegisterCollisionGroup` | Group must be registered before use |

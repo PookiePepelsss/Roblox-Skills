@@ -37,6 +37,8 @@ DEPRECATED = [
     (re.compile(r"\b(?:getfenv|setfenv)\b"), "getfenv/setfenv banned"),
     (re.compile(r"\bcollectgarbage\s*\("), "collectgarbage -> gcinfo"),
     (re.compile(r"ContextActionService\s*:\s*BindAction"), "ContextActionService -> Input Action System"),
+    (re.compile(r"ReserveServerAsync|ReservedServerAccessCode|ShouldReserveServer"), "reserved-server access codes -> ReservedServerId"),
+    (re.compile(r"TeleportPartyAsync"), "TeleportPartyAsync -> TeleportAsync with all members"),
     (re.compile(r"SetPartCollisionGroup|CreateCollisionGroup"), "collision group API -> part.CollisionGroup/RegisterCollisionGroup"),
 ]
 HOT_SIGNALS = re.compile(r"(?:Heartbeat|RenderStepped|PreRender|PreSimulation|PostSimulation|Stepped)\s*:\s*Connect\s*\(|BindToRenderStep\s*\(")

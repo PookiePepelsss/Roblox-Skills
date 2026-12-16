@@ -29,6 +29,8 @@ CHECKS = [
     ("getfenv/setfenv", re.compile(r"\b(?:getfenv|setfenv)\b")),
     ("collectgarbage", re.compile(r"\bcollectgarbage\s*\(")),
     ("ContextActionService", re.compile(r"ContextActionService\s*:\s*BindAction")),
+    ("reserved-server access codes", re.compile(r"ReserveServerAsync|ReservedServerAccessCode|ShouldReserveServer")),
+    ("TeleportPartyAsync", re.compile(r"TeleportPartyAsync")),
     ("Motor6D C0/C1", re.compile(r"\.C[01]\s*=")),
     ("collision group API", re.compile(r"SetPartCollisionGroup|CreateCollisionGroup")),
     ("loadstring", re.compile(r"\bloadstring\b")),
