@@ -44,7 +44,7 @@ local function create(animator: Animator, animations: { [string]: Animation | st
 		if destroyed or not track then
 			return nil
 		end
-		local settings = options or {}
+		local settings: Options = options or {}
 		track:Play(settings.fadeTime or 0.15, settings.weight or 1, settings.speed or 1)
 		return track
 	end
