@@ -12,6 +12,7 @@ Claude skills for Roblox development. Each folder holds the skill's source and a
 | `Roblox Profiler` | `roblox-luau-profiler` | Measures lag, heartbeat drops, ping, and memory leaks with the MicroProfiler and Developer Console, then hands a measured fix plan over |
 | `Roblox Migration` | `roblox-luau-migration` | Upgrades old games in safe steps: deprecated APIs, strict mode, data-safe save migration, TestEZ to Jest |
 | `Roblox Cross-Server` | `roblox-luau-crossserver` | Teleports with ReservedServerId, party teleports, MemoryStore matchmaking and locks, MessagingService events, all idempotent and within limits |
+| `Roblox Animation` | `roblox-luau-animation` | Quality animation: principles and timing tables, generate_animation prompts, code-built KeyframeSequences, Animator playback, Animation Graphs, procedural layers |
 
 ## How they work together
 

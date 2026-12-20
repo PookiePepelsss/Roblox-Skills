@@ -1,6 +1,6 @@
 ---
 name: roblox-luau-programming
-description: Write clean, strictly typed, optimized, secure, production-quality Luau for Roblox - gameplay and systems scripts, ModuleScripts, client/server architecture, RemoteEvents, DataStores with session locking, anti-exploit validation, MemoryStore, HTTP, receipts, and tooling (Rojo, Wally, StyLua, Selene). Use whenever the user mentions Roblox, Luau, Roblox Studio, ModuleScript, RemoteEvent, DataStore, ProfileStore, Rojo, or Wally, or asks for a Roblox script or system, even without saying Luau. Prefer the specialist when the task is mainly a network layer (roblox-luau-networking), currency, items, or trading (roblox-luau-economy), measuring lag (roblox-luau-profiler), upgrading old code (roblox-luau-migration), teleports or cross-server systems (roblox-luau-crossserver), a read-only audit (roblox-luau-reviewer), or running tests (roblox-luau-testing). Not for modeling, map building, UI art, or game design.
+description: Write clean, strictly typed, optimized, secure, production-quality Luau for Roblox - gameplay and systems scripts, ModuleScripts, client/server architecture, RemoteEvents, DataStores with session locking, anti-exploit validation, MemoryStore, HTTP, receipts, and tooling (Rojo, Wally, StyLua, Selene). Use whenever the user mentions Roblox, Luau, Roblox Studio, ModuleScript, RemoteEvent, DataStore, ProfileStore, Rojo, or Wally, or asks for a Roblox script or system, even without saying Luau. Prefer the specialist when the task is mainly a network layer (roblox-luau-networking), currency, items, or trading (roblox-luau-economy), measuring lag (roblox-luau-profiler), upgrading old code (roblox-luau-migration), teleports or cross-server systems (roblox-luau-crossserver), making or polishing animations (roblox-luau-animation), a read-only audit (roblox-luau-reviewer), or running tests (roblox-luau-testing). Not for modeling, map building, UI art, or game design.
 ---
 
 # Roblox Luau Programming
@@ -105,7 +105,7 @@ The three Roblox skills form one loop, keyed by stable IDs so each step refers t
 
 Skip steps the user does not want; never mark an ID closed without its test passing or a re-review confirming it.
 
-Specialized skills in the same family: `roblox-luau-networking` (remote layer and replication), `roblox-luau-economy` (currency, items, trades, receipts), `roblox-luau-profiler` (runtime measurement), `roblox-luau-migration` (upgrading old code), `roblox-luau-crossserver` (teleports, matchmaking, MemoryStore, MessagingService).
+Specialized skills in the same family: `roblox-luau-networking` (remote layer and replication), `roblox-luau-economy` (currency, items, trades, receipts), `roblox-luau-profiler` (runtime measurement), `roblox-luau-migration` (upgrading old code), `roblox-luau-crossserver` (teleports, matchmaking, MemoryStore, MessagingService), `roblox-luau-animation` (making and playing animations).
 
 When fixing review or test findings: fix in ID order, keep each fix minimal, list `ID: what changed` in the reply, and ask for the tests to be re-run.
 
