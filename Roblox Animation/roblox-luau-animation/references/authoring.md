@@ -26,8 +26,9 @@ Never run it against a place the user has not said is safe to change.
 
 Best for precise or mechanical motion and for small additive clips. You write key poses as joint offsets per R15 part, with times, easing, and markers.
 
-- Part names and nesting follow the R15 hierarchy in the builder (`HumanoidRootPart > LowerTorso > UpperTorso > Head`, arms under `UpperTorso`, legs under `LowerTorso`).
-- Offsets are rotations (and small translations) relative to the rest pose. Rotation axes depend on each joint's frame: write one test key, preview it, and flip a sign if the limb goes the wrong way before writing the rest.
+- Part names and nesting follow the rig: R15 (`HumanoidRootPart > LowerTorso > UpperTorso > Head`, arms under `UpperTorso`, legs under `LowerTorso`) or R6 (`rig = "R6"`: `HumanoidRootPart > Torso > Head`, `Left Arm`, `Right Arm`, `Left Leg`, `Right Leg`).
+- Start from `Poses` and adjust; `Poses.blend` makes in-between poses; `KeyframeBuilder.layer` adds small offsets (breathing, recoil) on top; `KeyframeBuilder.mirror` makes the other-side version.
+- Offsets are rotations (and small translations) relative to the rest pose. `assets/Poses.luau` documents the axis convention for default R15 joints (+X swings a limb forward and up; +Y turns the torso left; +Z moves the right arm out and the left arm in). Custom rigs can differ: preview one test key before writing the rest.
 - Key only the parts that move; key every moving part at the first and last keys.
 - Build, then preview in Studio with `KeyframeBuilder.preview` on a test rig (`Animator:LoadAnimation`).
 

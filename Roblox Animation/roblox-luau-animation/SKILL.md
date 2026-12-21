@@ -12,7 +12,8 @@ Good animation is readable poses, deliberate timing, and motion that obeys weigh
 | Situation | Method |
 |---|---|
 | Full-body character motion from a description (dance, emote, attack, walk style) | `generate_animation` (Studio MCP tool) with a prompt written per `references/authoring.md`, then polish |
-| Precise, simple, or mechanical motion (tool swing, recoil, chest lid, idle breathing, procedural poses) | Code-built `KeyframeSequence` with `assets/KeyframeBuilder.luau` |
+| Precise, simple, or mechanical motion (tool swing, recoil, chest lid, idle breathing, procedural poses) | Code-built `KeyframeSequence` with `assets/KeyframeBuilder.luau`, starting from `assets/Poses.luau` (R15 or R6) |
+| The same motion for the other hand or side | `KeyframeBuilder.mirror` on the clip table |
 | Hero animation that must be perfect, or edits to an existing clip | The user in the Animation Editor; give them a pose-and-timing plan (below) |
 | Locomotion and state switching (idle, walk, run, jump, fall, land) | An Animation Graph the user builds in the Graph Editor; scripts only set parameters |
 | Aim, look-at, foot placement, recoil on top of a clip | Procedural layer: `IKControl`, `AnimationConstraint.Transform` in client `PreSimulation` |
@@ -36,7 +37,7 @@ Read `references/principles.md` before authoring anything by hand. The short ver
 1. **Plan:** write the pose list with timings (keys, breakdowns, holds) and what each pose communicates. For the user, this plan is the deliverable when they author in the Animation Editor.
 2. **Author** with the chosen method.
 3. **Preview** in Studio: `KeyframeSequenceProvider:RegisterKeyframeSequence` (Studio-only temporary id) on a test rig. Watch at full speed and at 0.25 speed.
-4. **Polish pass** with the checklist in `references/principles.md`: spacing, arcs, overlap, settle, contacts, loop seam.
+4. **Check and polish:** run `assets/AnimationLint.luau` on the clip in Studio (`AnimationLint.report(AnimationLint.analyze(AnimationLint.extract(sequence)))`). It flags a moving root, loop seams, joints keyed on identical frames, mostly linear easing, likely pops, dead holds, floaty actions, and missing anticipation. Fix what it finds, then do the eye pass with the checklist in `references/principles.md`. Run it on generated and user clips too, not only your own.
 5. **Publish:** the user publishes from the Animation Clip Editor (or the generation result); never rely on temporary ids in a live game.
 6. **Wire it up** with `assets/AnimationPlayer.luau` or an Animation Graph (`references/runtime.md`): right priority, fade times, markers for gameplay timing, cached tracks, correct side (client or server).
 
@@ -57,5 +58,11 @@ Read `references/principles.md` before authoring anything by hand. The short ver
 | generate_animation prompts, Animation Editor plans, code-built clips, R15 hierarchy, preview, publishing | `references/authoring.md` |
 | Animator, priorities, fades, markers, caching, replication, graphs, procedural layers | `references/runtime.md` |
 | Recipes: idle, walk/run, attack combo, hit react, death, emote, tool swing, objects | `references/recipes.md` |
+| Editing an existing Animation Graph from code | `references/runtime.md` (Animation Graphs) and `assets/GraphInspector.luau` |
 
-Assets: `assets/KeyframeBuilder.luau` (build, retime, preview clips from a pose table), `assets/AnimationPlayer.luau` (cached tracks, fades, markers, cleanup).
+Assets:
+- `assets/KeyframeBuilder.luau`: build R15 or R6 clips from pose tables, retime, mirror left/right, layer offsets, preview.
+- `assets/Poses.luau`: starting poses (ready, guard, crouch, sprint lean, hit, cheer), blending, and the joint axis convention.
+- `assets/AnimationLint.luau`: measurable fault checker (Studio extractor plus a pure analyzer).
+- `assets/AnimationPlayer.luau`: cached tracks, fades, markers, cleanup.
+- `assets/GraphInspector.luau`: read-only dump of an Animation Graph before editing it from code.

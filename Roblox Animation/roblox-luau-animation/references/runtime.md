@@ -47,6 +47,16 @@ return table.freeze({ driveLocomotion = driveLocomotion })
 - Transition easing in graphs currently supports Linear and CubicV2.
 - Do not rebuild graph logic in scripts with `AdjustWeight` or by switching tracks.
 
+### Editing an existing graph from code
+
+Graphs are instances: an `AnimationGraphDefinition` containing `AnimationNodeDefinition`s (each with a `NodeId`, a `NodeType`, and ordered input pins managed with `AddInputPin`, `RemoveInputPin`, `GetOrderedInputPinNames`, `SetOrderedInputPinNames`) wired through `ObjectValue` children named after the pins, plus `AnimationValueNodeDefinition`s for values. Changing a node's `NodeType` resets its pins.
+
+1. Run `assets/GraphInspector.luau` on the graph and read the dump: node types, pins, wires, attributes.
+2. Edit by copying what exists (clone a Clip node and change its animation, add a pin and an `ObjectValue` wire named like the others). Do not invent attribute names the dump does not show.
+3. Re-run the inspector, open the graph in the Graph Editor, and preview before publishing.
+
+For new graphs, the Graph Editor is the reliable path; give the user the node layout and parameter names.
+
 ## Procedural layers
 
 - **Look-at, aim, foot placement:** `IKControl` on the character.
