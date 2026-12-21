@@ -149,7 +149,7 @@ end
 
 -- A mirrored copy of a clip table (build it with `build`).
 local function mirror(clip: Clip): Clip
-	local keys: { Key } = table.create(#clip.keys)
+	local keys = table.create(#clip.keys) :: { Key }
 	for index, key in clip.keys do
 		keys[index] = {
 			time = key.time,

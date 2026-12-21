@@ -5,7 +5,7 @@
 
 local function describeValue(value: any): string
 	if typeof(value) == "Instance" then
-		return value:GetFullName()
+		return (value :: Instance):GetFullName()
 	end
 	return tostring(value)
 end

@@ -53,7 +53,7 @@ local function extract(sequence: KeyframeSequence): Summary
 		table.sort(list, function(a: Raw, b: Raw): boolean
 			return a.time < b.time
 		end)
-		local samples: { KeySample } = table.create(#list)
+		local samples = table.create(#list) :: { KeySample }
 		for index, entry in list do
 			local turn, move = 0, 0
 			if index > 1 then
@@ -81,7 +81,7 @@ local function extract(sequence: KeyframeSequence): Summary
 end
 
 local function timeSignature(samples: { KeySample }): string
-	local parts = table.create(#samples)
+	local parts = table.create(#samples) :: { string }
 	for index, sample in samples do
 		parts[index] = string.format("%.3f", sample.time)
 	end
@@ -176,7 +176,7 @@ local function report(findings: { Finding }): string
 	if #findings == 0 then
 		return "no measurable faults; still review in preview"
 	end
-	local lines = table.create(#findings)
+	local lines = table.create(#findings) :: { string }
 	for index, finding in findings do
 		lines[index] = `[{finding.severity}] {finding.rule}: {finding.message}`
 	end
