@@ -43,4 +43,5 @@ Assets:
 - `assets/CameraShake.luau`: trauma-based shake that decays and respects reduced motion.
 - `assets/ScreenFlash.luau`: short color correction and bloom pulse for impacts.
 - `assets/ProceduralTextures.luau`: paints 1024 px plasma, shockwave, and ray textures in memory for SurfaceGui sheets.
+- `assets/BlackHole.luau`, `assets/BlackHoleTemplate.luau`: complete worked example (controller and template builder).
 - `assets/VfxAudit.luau`: budget and quality checker (Studio extractor plus a pure analyzer).

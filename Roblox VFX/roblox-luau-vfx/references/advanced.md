@@ -65,6 +65,8 @@ A thin invisible part (0.05 studs) with a SurfaceGui per visible face (Top and B
 
 ## Recipe: black hole ultimate (10 s)
 
+Full code: `assets/BlackHole.luau` (controller) and `assets/BlackHoleTemplate.luau` (builds the parts and emitters). Read them before building another large effect.
+
 | Time | Beat | Layers |
 |---|---|---|
 | 0 s | Gather | Star glint, motes and warped gas from a spinning rim, dust off the ground; exposure down 1.7 |

@@ -97,6 +97,46 @@ local painters: { [string]: Painter } = {
 		end,
 	},
 
+	-- Light bent around a black hole: photon ring, a tall arch above, a thin one below. The left
+	-- side is brighter, like gas moving toward the viewer.
+	Lens = {
+		size = 1024,
+		pixel = function(u, v)
+			local x, y = 2 * u - 1, 1 - 2 * v
+			local r = math.sqrt(x * x + y * y)
+			if r < 0.44 or r >= 1 then
+				return 0, 0, 0, 0
+			end
+			local lift = y / r
+			local side = 1 - 0.42 * (x / r)
+			local width = 0.17 + 0.11 * math.max(0, lift) - 0.07 * math.max(0, -lift)
+			local across = (r - 0.5) / width
+			local ring = math.exp(-((r - 0.487) / 0.009) ^ 2)
+			local glow = 0.4 * math.exp(-math.max(0, r - 0.48) * 9) * smooth(0.45, 0.485, r) * (1 - smooth(0.8, 1, r))
+			local arch = 0
+			if across > 0 and across < 1 then
+				local density = threads(math.atan2(y, x), across, 9, 41.7)
+				arch = smooth(0, 0.12, across) * (1 - smooth(0.3, 1, across)) * (0.4 + 0.8 * density)
+			end
+			local red, green, blue = heat(math.max(ring, 0.93 - 0.5 * math.clamp(across, 0, 1)))
+			return red, green, blue, math.clamp((ring * 1.2 + arch + glow) * side, 0, 1)
+		end,
+	},
+
+	-- Twin polar jets in one sheet: a white core that tapers toward both tips, violet edges.
+	Jet = {
+		size = 512,
+		pixel = function(u, v)
+			local x, y = math.abs(2 * u - 1), math.abs(2 * v - 1)
+			local width = 0.1 + 0.32 * y ^ 0.7
+			local wisps = layered(u * 7, v * 5, 3.1, 4)
+			local core = math.exp(-(x / (width * 0.28)) ^ 2)
+			local sheath = math.exp(-(x / width) ^ 2) * smooth(0.25, 0.7, wisps)
+			local fade = (1 - y) ^ 1.3 * (1 - smooth(0.75, 1, x))
+			return 0.62 + 0.38 * core, 0.35 + 0.6 * core, 1, math.min(1, (core + sheath * 0.8) * fade)
+		end,
+	},
+
 	-- Rays bursting from a white center.
 	Rays = {
 		size = 1024,
