@@ -106,7 +106,15 @@ def check(name: str, src: str):
     if first != "--!strict" and not any(l.strip() == "--!strict" for l in lines[:3]):
         problems.append("missing --!strict at top")
 
-    top_literals = [l for l in lines if (l and not l[0].isspace()) and (LITERAL_LOCAL.match(l) or ALLCAPS_LOCAL.match(l) or CONFIG_TABLE.match(l))]
+    def reassigned(line: str) -> bool:
+        """Module state that starts at a literal and is assigned later is not a fixed value."""
+        m = re.match(r"(?:local|const)\s+(\w+)", line)
+        if not m:
+            return False
+        name = re.escape(m.group(1))
+        return any(re.match(rf"\s*{name}\s*(?:[-+*/]|\.\.)?=[^=]", other) or re.search(rf"[,\s]{name}\s*=[^=]", other.split("--")[0]) and not other.lstrip().startswith(("local", "const")) for other in lines if other is not line)
+
+    top_literals = [l for l in lines if (l and not l[0].isspace()) and (LITERAL_LOCAL.match(l) or ALLCAPS_LOCAL.match(l) or CONFIG_TABLE.match(l)) and not (LITERAL_LOCAL.match(l) and reassigned(l))]
     if top_literals:
         problems.append(f"top-level fixed-value locals ({len(top_literals)}): {top_literals[0].strip()[:60]}")
 

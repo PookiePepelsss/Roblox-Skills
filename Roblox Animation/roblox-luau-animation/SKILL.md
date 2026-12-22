@@ -45,7 +45,7 @@ Read `references/principles.md` before authoring anything by hand. The short ver
 
 - Load on the `Animator` (under `Humanoid` or `AnimationController`), never `Humanoid:LoadAnimation`. Load once per character and cache the tracks.
 - Player characters animate from the owning client (it replicates); NPCs from the server, or from clients only when purely cosmetic.
-- Gameplay timing (hit frames, footsteps) uses animation markers for effects only. The server decides hits on its own timing; a marker is never authority.
+- Gameplay timing (hit frames, footsteps) uses animation markers for effects only; build the effects themselves with `roblox-luau-vfx`. The server decides hits on its own timing; a marker is never authority.
 - Pick priorities on purpose (Core < Idle < Movement < Action < Action2 < Action3 < Action4) and fade between tracks (0.1-0.3 s typical) instead of snapping.
 - Prefer Animation Graphs over scripted state machines and `AdjustWeight` blending; drive them with `track:SetParameter` (numbers and booleans, about 16 at most).
 - R15 avatars switch to `AnimationConstraint` joints on February 18, 2027: never write `Motor6D` `C0`/`C1` for poses.

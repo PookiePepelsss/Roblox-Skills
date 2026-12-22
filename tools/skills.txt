@@ -7,3 +7,4 @@ Roblox Profiler:roblox-luau-profiler
 Roblox Migration:roblox-luau-migration
 Roblox Cross-Server:roblox-luau-crossserver
 Roblox Animation:roblox-luau-animation
+Roblox VFX:roblox-luau-vfx

@@ -13,6 +13,7 @@ Claude skills for Roblox development. Each folder holds the skill's source and a
 | `Roblox Migration` | `roblox-luau-migration` | Upgrades old games in safe steps: deprecated APIs, strict mode, data-safe save migration, TestEZ to Jest |
 | `Roblox Cross-Server` | `roblox-luau-crossserver` | Teleports with ReservedServerId, party teleports, MemoryStore matchmaking and locks, MessagingService events, all idempotent and within limits |
 | `Roblox Animation` | `roblox-luau-animation` | Quality animation: principles and timing tables, generate_animation prompts, code-built KeyframeSequences, Animator playback, Animation Graphs, procedural layers |
+| `Roblox VFX` | `roblox-luau-vfx` | Effect design (beats, layers, color, shape), particles, beams, trails, meshes, screen effects; timeline player, camera shake, screen flash, budget checker |
 
 ## How they work together
 
