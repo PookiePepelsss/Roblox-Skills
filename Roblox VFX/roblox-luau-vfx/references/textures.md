@@ -9,7 +9,8 @@
 
 1. **The user's own textures** (best): ask for their flipbooks and textures, or the folder where they keep them.
 2. **Creator Store:** with the Studio MCP tools, search assets (`search_asset`) and insert a candidate into a test place (`insert_asset`); check the creator and that it is free to use; never insert into the user's live place without asking.
-3. **Placeholders:** Studio ships some particle textures under `rbxasset://textures/particles/` (for example `sparkles_main.dds`, `smoke_main.dds`, `fire_main.dds`). Confirm each loads in Studio before relying on it, and tell the user they are placeholders.
+3. **Painted in code** (`assets/ProceduralTextures.luau`): high-resolution plasma, shockwaves, and rays with no upload, shown on SurfaceGui sheets. Does not render on particles or beams; limits in `advanced.md`.
+4. **Placeholders:** Studio ships some particle textures under `rbxasset://textures/particles/` (for example `sparkles_main.dds`, `smoke_main.dds`, `fire_main.dds`). Confirm each loads in Studio before relying on it, and tell the user they are placeholders.
 
 ## Flipbook specs for artists
 

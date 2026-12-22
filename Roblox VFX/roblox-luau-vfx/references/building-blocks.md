@@ -10,7 +10,8 @@
 | `FlipbookFramerate` | Up to 30 fps; low values (8-12) give a stylized stepped look |
 | `FlipbookStartRandom` | Random start frame per particle; framerate 0 gives a static random frame (variety from one sheet) |
 | `Color`, `Size`, `Transparency` | Sequences over life: grow then shrink, bright then dark, fade in and out |
-| `Squash` | Stretch particles into streaks |
+| `Squash` | Stretch particles into streaks; with VelocityParallel, negative values stretch along the travel direction, positive across it |
+| `DetailEnabled`, `WarpEnabled`, `AlphaErosion` | Studio beta: billowing, tearing, dissolving gas from one sprite (`advanced.md`) |
 | `Orientation` | FacingCamera, FacingCameraWorldUp, VelocityParallel (streaks along travel), VelocityPerpendicular (rings facing travel) |
 | `LightEmission`, `LightInfluence`, `Brightness` | Glow layers: LightEmission 1, LightInfluence 0, Brightness 1-5. Smoke: LightEmission 0, LightInfluence about 1 |
 | `ZOffset` | Sort layers that share a position (core in front, smoke behind) |
@@ -30,7 +31,7 @@ Connects two Attachments. Use for lasers, slashes drawn as lines, lightning, lig
 - `Texture`, `TextureMode` (Stretch, Wrap, Static), `TextureLength`, `TextureSpeed`: flowing energy.
 - `Width0`, `Width1`: taper; tween widths from 0 to open a beam, to 0 to close it.
 - `CurveSize0`, `CurveSize1`, `Segments`: arcs and curved slashes.
-- `FaceCamera`: billboard-like beams.
+- `FaceCamera`: billboard-like beams. When off, the ribbon's width follows the attachment's Y axis.
 - `LightEmission`, `LightInfluence`, `Brightness`, `Color`, `Transparency` sequences, `ZOffset`.
 
 ## Trail

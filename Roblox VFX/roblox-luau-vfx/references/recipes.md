@@ -8,7 +8,7 @@ Template `ReplicatedStorage.Shared.Vfx.Templates.HeavySlash` (Model, PrimaryPart
 
 - `Root/Arc` Beam between two attachments on a curve (CurveSize0 4, CurveSize1 -4), streak texture, Width0 0 at rest.
 - `Root/Impact/Flash` ParticleEmitter: star texture, Lifetime 0.08-0.12, Size 6 to 9, Transparency 0 to 1, LightEmission 1, ZOffset 2.
-- `Root/Impact/Sparks`: spark texture, VelocityParallel, Speed 30-60, Drag 6, Lifetime 0.2-0.4, Squash 1.5, ZOffset 1.
+- `Root/Impact/Sparks`: spark texture, VelocityParallel, Speed 30-60, Drag 6, Lifetime 0.2-0.4, Squash -1.5 (negative stretches along travel), ZOffset 1.
 - `Root/Impact/Smoke`: smoke flipbook OneShot, Lifetime 0.6-0.9, Size 3 to 6, LightEmission 0, Transparency 1 to 0.4 to 1, ZOffset -1.
 - `Root/Ring` MeshPart ring, Neon, Size 1x0.2x1, Transparency 0.2.
 - `Root/Light` PointLight, Brightness 0, Range 14.
@@ -65,6 +65,10 @@ Muzzle flash ring at the source; Beam with a Wrap texture and TextureSpeed 2-6, 
 ## Explosion (ultimate)
 
 Dark hold (0.1-0.3 s), then: flash, large additive fireball flipbooks, radial streaks (VelocityParallel), shockwave ring, screen flash and bloom pulse, shake 0.6-0.8, embers (long lifetime, drag, slight upward acceleration), dark smoke behind; light falls off over 0.5 s.
+
+## Black hole ultimate
+
+Full timing, layers, and techniques in `advanced.md`.
 
 ## Aura
 

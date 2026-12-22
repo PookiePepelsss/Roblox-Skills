@@ -15,7 +15,7 @@ Strong effects are designed like animation: a readable shape, a clear sequence (
 4. **Write the timeline** for `assets/VfxTimeline.luau`: what happens at each time, plus camera shake and screen flash on the impact (`assets/CameraShake.luau`, `assets/ScreenFlash.luau`).
 5. **Audit** with `assets/VfxAudit.luau` in Studio: particle budget, emission caps, fade-in and fade-out, light emission setup, layer sorting, lights, flipbook limits. Fix what it flags.
 6. **Wire it** (`references/runtime.md`): the server sends one small event (effect name, origin, target, server time) through the networking registry; every client plays it; the caster plays it immediately for responsiveness.
-7. **Review** at full speed, at slow speed (`TimeScale`), at lowest and highest graphics quality, on a light and a dark background, and with several players casting at once.
+7. **Look at it** in a playtest: capture each beat from the player's camera and check it against the "Mistakes that look weird" table in `references/advanced.md`. Fix what looks off before showing it. Then review at full speed, at slow speed (`TimeScale`), at lowest and highest graphics quality, on a light and a dark background, and with several players casting at once.
 
 ## Craft rules
 
@@ -35,10 +35,12 @@ Strong effects are designed like animation: a readable shape, a clear sequence (
 | ParticleEmitter, Beam, Trail, meshes, decals, lights, post effects: properties that matter | `references/building-blocks.md` |
 | Flipbooks, texture sources, placeholders, no invented ids | `references/textures.md` |
 | Client playback, networking, sync, pooling, quality scaling, culling, budgets | `references/runtime.md` |
+| High-end looks: warp, detail and erosion, painted glowing sheets, a table of what makes effects look weird, black hole recipe | `references/advanced.md` |
 | Recipes: slash, hit spark, shockwave, ground crack, charge-up, beam, explosion, aura, dash trail, summon | `references/recipes.md` |
 
 Assets:
 - `assets/VfxTimeline.luau`: plays an effect template from a timed step list (emit, enable, disable, tween, shake, flash), pooled, auto-cleaned, quality-scaled.
 - `assets/CameraShake.luau`: trauma-based shake that decays and respects reduced motion.
 - `assets/ScreenFlash.luau`: short color correction and bloom pulse for impacts.
+- `assets/ProceduralTextures.luau`: paints 1024 px plasma, shockwave, and ray textures in memory for SurfaceGui sheets.
 - `assets/VfxAudit.luau`: budget and quality checker (Studio extractor plus a pure analyzer).

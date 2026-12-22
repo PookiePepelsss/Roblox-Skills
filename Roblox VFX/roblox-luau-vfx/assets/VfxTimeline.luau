@@ -32,7 +32,7 @@ type Live = {
 	model: Model,
 	tweens: { Tween },
 	originals: { [Instance]: { [string]: any } },
-	weld: WeldConstraint?,
+	welds: { WeldConstraint },
 }
 
 local pools: { [Model]: { Model } } = {}
@@ -76,9 +76,10 @@ local function resolve(model: Model, path: string?): Instance?
 	return current
 end
 
+-- Beams keep the template's Enabled state: author them closed (Width 0) and tween them open.
 local function setEmitting(model: Model, enabled: boolean, clear: boolean)
 	for _, item in model:GetDescendants() do
-		if item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("Trail") then
+		if item:IsA("ParticleEmitter") or item:IsA("Trail") then
 			(item :: any).Enabled = enabled
 			if clear and item:IsA("ParticleEmitter") then
 				item:Clear()
@@ -108,8 +109,7 @@ local function release(template: Model, live: Live)
 			(instance :: any)[property] = value
 		end
 	end
-	local weld = live.weld
-	if weld then
+	for _, weld in live.welds do
 		weld:Destroy()
 	end
 	setEmitting(live.model, false, true)
@@ -172,17 +172,21 @@ function VfxTimeline.play(spec: Spec, origin: CFrame, follow: BasePart?): boolea
 	end
 	local quality = qualityFactor()
 	local model = acquire(spec.template)
-	local live: Live = { model = model, tweens = {}, originals = {}, weld = nil }
+	local live: Live = { model = model, tweens = {}, originals = {}, welds = {} }
 	model:PivotTo(origin)
-	if follow and model.PrimaryPart then
-		local primary = model.PrimaryPart
-		primary.Anchored = false
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = primary
-		weld.Part1 = follow
-		weld.Parent = primary
-		live.weld = weld
-		live.originals[primary] = { Anchored = true }
+	if follow then
+		for _, item in model:GetDescendants() do
+			if item:IsA("BasePart") then
+				local weld = Instance.new("WeldConstraint")
+				weld.Part0 = item
+				weld.Part1 = follow
+				weld.Parent = item
+				live.welds[#live.welds + 1] = weld
+				live.originals[item] = { Anchored = item.Anchored, Massless = item.Massless }
+				item.Massless = true
+				item.Anchored = false
+			end
+		end
 	end
 	model.Parent = effectFolder()
 	for _, step in spec.steps do
