@@ -14,6 +14,10 @@ export type AnimationPlayer = {
 	stopAll: (fadeTime: number?) -> (),
 	track: (name: string) -> AnimationTrack?,
 	onMarker: (name: string, marker: string, handler: (value: string) -> ()) -> (),
+	-- Scales playback so a locomotion clip's feet match the ground at this movement speed.
+	matchSpeed: (name: string, studsPerSecond: number, authoredSpeed: number) -> (),
+	-- Freezes a playing clip for a moment on impact (0.04-0.12 s), which is what sells a hit.
+	hitStop: (name: string, seconds: number) -> (),
 	destroy: () -> (),
 }
 
@@ -21,6 +25,7 @@ export type AnimationPlayer = {
 local function create(animator: Animator, animations: { [string]: Animation | string }): AnimationPlayer
 	local tracks: { [string]: AnimationTrack } = {}
 	local connections: { RBXScriptConnection } = {}
+	local frozen: { [string]: thread } = {}
 	local destroyed = false
 
 	for name, source in animations do
@@ -72,6 +77,28 @@ local function create(animator: Animator, animations: { [string]: Animation | st
 		connections[#connections + 1] = track:GetMarkerReachedSignal(marker):Connect(handler)
 	end
 
+	local function matchSpeed(name: string, studsPerSecond: number, authoredSpeed: number)
+		local track = tracks[name]
+		if track and track.IsPlaying and authoredSpeed > 0 then
+			track:AdjustSpeed(studsPerSecond / authoredSpeed)
+		end
+	end
+
+	local function hitStop(name: string, seconds: number)
+		local track = tracks[name]
+		if not track or not track.IsPlaying or frozen[name] then
+			return
+		end
+		local speed = track.Speed
+		track:AdjustSpeed(0)
+		frozen[name] = task.delay(seconds, function()
+			frozen[name] = nil
+			if track.IsPlaying then
+				track:AdjustSpeed(speed)
+			end
+		end)
+	end
+
 	local function destroy()
 		if destroyed then
 			return
@@ -81,6 +108,10 @@ local function create(animator: Animator, animations: { [string]: Animation | st
 			connection:Disconnect()
 		end
 		table.clear(connections)
+		for _, waiting in frozen do
+			task.cancel(waiting)
+		end
+		table.clear(frozen)
 		for _, track in tracks do
 			track:Stop(0)
 			track:Destroy()
@@ -98,6 +129,8 @@ local function create(animator: Animator, animations: { [string]: Animation | st
 			return tracks[name]
 		end,
 		onMarker = onMarker,
+		matchSpeed = matchSpeed,
+		hitStop = hitStop,
 		destroy = destroy,
 	}
 end

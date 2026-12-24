@@ -4,16 +4,16 @@ Claude skills for Roblox development. Each folder holds the skill's source and a
 
 | Folder | Skill | What it does |
 |---|---|---|
-| `Luau Programming` | `roblox-luau-programming` | Writes and fixes strictly typed, optimized, secure Luau: DataStores with session locking, validated remotes, anti-exploit, performance patterns |
+| `Luau Programming` | `roblox-luau-programming` | Writes and fixes strictly typed, optimized, secure Luau: tested save system, cooldowns, state machines, hitboxes, validated remotes, anti-exploit, performance patterns |
 | `Luau Reviewer` | `roblox-luau-reviewer` | Read-only audit for dupe exploits, security holes, performance problems, and deprecated APIs; ranked findings with stable IDs |
 | `Roblox Testing` | `roblox-luau-testing` | Runs code to prove bugs: automated tests, remote fuzzing, race and dupe tests, DataStore failure simulation, benchmarks, CI |
-| `Roblox Networking` | `roblox-luau-networking` | One typed remote registry with schema validation and rate limits, batched delta replication, buffer packing, prediction |
-| `Roblox Economy` | `roblox-luau-economy` | Dupe-proof currency and items: atomic idempotent ledger, unique item ids, escrow trades, receipts, audits |
-| `Roblox Profiler` | `roblox-luau-profiler` | Measures lag, heartbeat drops, ping, and memory leaks with the MicroProfiler and Developer Console, then hands a measured fix plan over |
-| `Roblox Migration` | `roblox-luau-migration` | Upgrades old games in safe steps: deprecated APIs, strict mode, data-safe save migration, TestEZ to Jest |
+| `Roblox Networking` | `roblox-luau-networking` | One typed remote registry with schema validation and rate limits, snapshot-plus-delta replication, buffer packing, prediction |
+| `Roblox Economy` | `roblox-luau-economy` | Dupe-proof currency and items: atomic idempotent ledger, unique item ids, scam-proof escrow trades, receipts, audits |
+| `Roblox Profiler` | `roblox-luau-profiler` | Measures lag, heartbeat drops, ping, and memory leaks with the MicroProfiler and Developer Console, frame-time percentiles, then hands a measured fix plan over |
+| `Roblox Migration` | `roblox-luau-migration` | Upgrades old games in safe steps: an automatic codemod for deprecated APIs, strict mode, data-safe save migration, TestEZ to Jest |
 | `Roblox Cross-Server` | `roblox-luau-crossserver` | Teleports with ReservedServerId, party teleports, MemoryStore matchmaking and locks, MessagingService events, all idempotent and within limits |
-| `Roblox Animation` | `roblox-luau-animation` | Quality animation: principles and timing tables, generate_animation prompts, code-built KeyframeSequences, Animator playback, Animation Graphs, procedural layers |
-| `Roblox VFX` | `roblox-luau-vfx` | Effect design (beats, layers, color, shape), particles, beams, trails, meshes, screen effects; timeline player, camera shake, screen flash, budget checker |
+| `Roblox Animation` | `roblox-luau-animation` | 20 ready clips for R15 and R6, a tool that renders and checks animations without Studio, principles and timing tables, Animator playback, Animation Graphs, procedural layers |
+| `Roblox VFX` | `roblox-luau-vfx` | 8 ready effects, a tool that renders and checks effects without Studio, effect design (beats, layers, color, shape), painted textures, timeline player, camera shake, screen flash |
 
 ## How they work together
 
@@ -22,7 +22,7 @@ Claude skills for Roblox development. Each folder holds the skill's source and a
 3. **Programming** fixes the code, citing the IDs.
 4. **Testing** re-runs the tests; **Review** re-checks the changed files.
 
-The four specialized skills build or measure one area each and feed the same loop.
+The specialized skills build or measure one area each and feed the same loop.
 
 ## Install
 
@@ -30,7 +30,7 @@ Download a `.skill` file and add it as a skill in Claude (where your plan and or
 
 ## Editing
 
-Edit the source folder, then run `bash tools/build.sh` to rebuild the `.skill` packages. To add a skill, add a line to `tools/skills.txt`. CI checks that packages match sources, that all skill code passes the linter, that the deprecated-API lists agree, and runs each skill's self-test.
+Edit the source folder, then run `bash tools/build.sh` to rebuild the `.skill` packages. To add a skill, add a line to `tools/skills.txt`. CI checks that packages match sources, that all skill code passes the linter, that the deprecated-API lists agree, runs each skill's self-test and unit tests, type-checks every module and every complete example in the docs, and checks every animation clip and effect.
 
 ## Limits
 

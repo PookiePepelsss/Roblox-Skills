@@ -1,6 +1,6 @@
 ---
 name: roblox-luau-animation
-description: Create and use high-quality Roblox animations - character, NPC, tool, and object motion that reads clearly and feels good. Covers animation craft (posing, timing, anticipation, follow-through, arcs, easing, loops), authoring clips with generate_animation, the Animation Editor, or code-built KeyframeSequences, and runtime use with Animator, priorities, fades, markers, Animation Graphs and SetParameter, IKControl, and AnimationConstraint joints. Use whenever the user wants an animation made, improved, retimed, or played - attacks, emotes, idles, walk or run cycles, hit reactions, deaths, tool swings, door or chest motion - or says an animation looks stiff, floaty, robotic, or janky. Not for rigging or modeling.
+description: Create and use high-quality Roblox animations - character, NPC, tool, and object motion that reads clearly and feels good. Covers animation craft (posing, timing, anticipation, follow-through, arcs, easing, loops), 20 ready-made R15 and R6 clips, a tool that renders and checks a clip without Studio, authoring with generate_animation, the Animation Editor, or code-built KeyframeSequences, and runtime use with Animator, priorities, fades, markers, Animation Graphs and SetParameter, IKControl, and AnimationConstraint joints. Use whenever the user wants an animation made, improved, retimed, or played - attacks, emotes, idles, walk or run cycles, hit reactions, deaths, tool swings, door or chest motion - or says an animation looks stiff, floaty, robotic, or janky. Not for rigging or modeling.
 ---
 
 # Roblox Luau Animation
@@ -12,6 +12,8 @@ Good animation is readable poses, deliberate timing, and motion that obeys weigh
 | Situation | Method |
 |---|---|
 | Full-body character motion from a description (dance, emote, attack, walk style) | `generate_animation` (Studio MCP tool) with a prompt written per `references/authoring.md`, then polish |
+| A common action (idle, walk, run, jump, sword or punch combo, block, cast, hit, death, emote), R15 or R6 | The ready-made library, `assets/Clips.luau` or `assets/ClipsR6.luau` (`references/recipes.md`), adjusted to fit |
+| A new character clip, with a shell available | Clip JSON plus `scripts/animtool.py`: foot targets solved by IK, a rendered preview you can look at, measured checks, export to Luau |
 | Precise, simple, or mechanical motion (tool swing, recoil, chest lid, idle breathing, procedural poses) | Code-built `KeyframeSequence` with `assets/KeyframeBuilder.luau`, starting from `assets/Poses.luau` (R15 or R6) |
 | The same motion for the other hand or side | `KeyframeBuilder.mirror` on the clip table |
 | Hero animation that must be perfect, or edits to an existing clip | The user in the Animation Editor; give them a pose-and-timing plan (below) |
@@ -30,14 +32,15 @@ Read `references/principles.md` before authoring anything by hand. The short ver
 4. **Offset the chain.** Joints further from the root lag behind (shoulder, then elbow, then hand) by 1-3 frames at 30 fps. No two limbs hit their pose on the same frame unless the action demands it.
 5. **Ease almost everything.** Ease in and out on holds and changes of direction; linear or ease-out only into impacts. Movement follows arcs, never straight lines between far-apart poses.
 6. **Loops are seamless.** First and last poses are identical, velocity carries across the seam, and locomotion stride matches movement speed so feet do not slide.
-7. **Don't move the root for in-place clips.** Locomotion and idles stay on the spot; the character controller moves the character.
+7. **Know which way +X goes.** It swings limbs forward but leans the torso and head back. Getting this wrong is the most common reason a lunge looks like a flinch.
+8. **Don't move the root for in-place clips.** Locomotion and idles stay on the spot; the character controller moves the character.
 
 ## Workflow
 
 1. **Plan:** write the pose list with timings (keys, breakdowns, holds) and what each pose communicates. For the user, this plan is the deliverable when they author in the Animation Editor.
 2. **Author** with the chosen method.
-3. **Preview** in Studio: `KeyframeSequenceProvider:RegisterKeyframeSequence` (Studio-only temporary id) on a test rig. Watch at full speed and at 0.25 speed.
-4. **Check and polish:** run `assets/AnimationLint.luau` on the clip in Studio (`AnimationLint.report(AnimationLint.analyze(AnimationLint.extract(sequence)))`). It flags a moving root, loop seams, joints keyed on identical frames, mostly linear easing, likely pops, dead holds, floaty actions, and missing anticipation. Fix what it finds, then do the eye pass with the checklist in `references/principles.md`. Run it on generated and user clips too, not only your own.
+3. **Look at it.** Render `scripts/animtool.py preview` and view the image; fix what looks wrong and render again. Never deliver a clip nobody has looked at. Then preview in Studio: `KeyframeSequenceProvider:RegisterKeyframeSequence` (Studio-only temporary id) on a test rig. Watch at full speed and at 0.25 speed.
+4. **Check and polish:** run `assets/AnimationLint.luau` on the clip in Studio (`AnimationLint.report(AnimationLint.analyze(AnimationLint.extract(sequence)))`). It flags a moving root, loop seams, joints keyed on identical frames, mostly linear easing, likely pops, dead holds, floaty actions, and missing anticipation. Fix what it finds, then do the eye pass with the checklist in `references/principles.md`. Run it on generated and user clips too, not only your own. For JSON clips, run `animtool.py check` first.
 5. **Publish:** the user publishes from the Animation Clip Editor (or the generation result); never rely on temporary ids in a live game.
 6. **Wire it up** with `assets/AnimationPlayer.luau` or an Animation Graph (`references/runtime.md`): right priority, fade times, markers for gameplay timing, cached tracks, correct side (client or server).
 
@@ -60,9 +63,12 @@ Read `references/principles.md` before authoring anything by hand. The short ver
 | Recipes: idle, walk/run, attack combo, hit react, death, emote, tool swing, objects | `references/recipes.md` |
 | Editing an existing Animation Graph from code | `references/runtime.md` (Animation Graphs) and `assets/GraphInspector.luau` |
 
+Script: `scripts/animtool.py` (preview, check, export; `--r6` re-poses R15 clips on R6).
+
 Assets:
-- `assets/KeyframeBuilder.luau`: build R15 or R6 clips from pose tables, retime, mirror left/right, layer offsets, preview.
+- `assets/Clips.luau`, `assets/ClipsR6.luau`: 20 baked clips. Large generated data: copy, never read. Sources in `assets/clips/*.json`.
+- `assets/KeyframeBuilder.luau`: build R15 or R6 clips from pose tables or baked tracks, convert R6 joint frames, retime, mirror left/right, layer offsets, preview.
 - `assets/Poses.luau`: starting poses (ready, guard, crouch, sprint lean, hit, cheer), blending, and the joint axis convention.
 - `assets/AnimationLint.luau`: measurable fault checker (Studio extractor plus a pure analyzer).
-- `assets/AnimationPlayer.luau`: cached tracks, fades, markers, cleanup.
+- `assets/AnimationPlayer.luau`: cached tracks, fades, markers, speed matching, hit stop, cleanup.
 - `assets/GraphInspector.luau`: read-only dump of an Animation Graph before editing it from code.

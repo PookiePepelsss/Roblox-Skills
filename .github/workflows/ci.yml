@@ -33,6 +33,16 @@ jobs:
       - name: Deprecated-API lists in sync
         run: python3 tools/check_deprecated_sync.py
 
+      - name: Animation clips and effects pass their checks and render
+        run: |
+          pip install -q numpy opencv-python-headless
+          anim="Roblox Animation/roblox-luau-animation"
+          vfx="Roblox VFX/roblox-luau-vfx"
+          python3 "$anim/scripts/animtool.py" check "$anim"/assets/clips/*.json
+          python3 "$anim/scripts/animtool.py" preview --r6 "$anim/assets/clips/Run.json" "$RUNNER_TEMP/run.png" --frames 4
+          python3 "$vfx/scripts/vfxtool.py" check "$vfx"/assets/effects/*.json
+          python3 "$vfx/scripts/vfxtool.py" preview "$vfx/assets/effects/Explosion.json" "$RUNNER_TEMP/boom.png" --frames 4
+
       - name: Packages match sources
         run: bash tools/check_packages.sh
 
@@ -42,7 +52,7 @@ jobs:
           unzip -q luau.zip -d "$RUNNER_TEMP/luau"
           echo "$RUNNER_TEMP/luau" >> "$GITHUB_PATH"
 
-      - name: Unit tests for skill modules (Schema, Ledger)
+      - name: Unit tests for skill modules
         run: bash tools/run_unit_tests.sh
 
       - name: Install luau-lsp and Roblox type definitions
@@ -58,6 +68,9 @@ jobs:
 
       - name: Strict type check of skill modules
         run: python3 tools/typecheck.py "$RUNNER_TEMP/lsp/luau-lsp" "$RUNNER_TEMP/globalTypes.d.luau"
+
+      - name: Strict type check of documentation examples
+        run: python3 tools/typecheck_docs.py "$RUNNER_TEMP/lsp/luau-lsp" "$RUNNER_TEMP/globalTypes.d.luau"
 
       - name: Testing harness self-test (TestKit + Fuzz)
         working-directory: Roblox Testing/roblox-luau-testing

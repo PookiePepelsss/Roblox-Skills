@@ -1,0 +1,12 @@
+{
+ "name": "Idle",
+ "length": 3.2,
+ "loop": true,
+ "priority": "Idle",
+ "lag": {"RightUpperArm": 0.12, "LeftUpperArm": 0.12, "RightLowerArm": 0.2, "LeftLowerArm": 0.2, "RightHand": 0.28, "LeftHand": 0.28, "Head": 0.1},
+ "keys": [
+  {"t": 0, "pose": {"LowerTorso": [0, -3, 0, 0.03, -0.06, 0], "UpperTorso": [-2, 2, 0], "Head": [1, 1, 0], "RightUpperArm": [4, 0, 7], "RightLowerArm": [14, 0, 0], "RightHand": [4, 0, 0], "LeftUpperArm": [2, 0, -8], "LeftLowerArm": [17, 0, 0], "LeftHand": [4, 0, 0]}, "feet": {"R": {"x": 0.55, "y": 0, "z": 0.12, "pitch": 0, "yaw": -12, "knee": 0}, "L": {"x": -0.55, "y": 0, "z": -0.12, "pitch": 0, "yaw": 10, "knee": 0}}},
+  {"t": 1.4, "pose": {"LowerTorso": [0, -3, -0.6, -0.03, -0.03, 0], "UpperTorso": [1.8, 3, 0.8], "Head": [-1, -2, 0], "RightUpperArm": [2, 0, 10.5], "RightLowerArm": [18, 0, 0], "RightHand": [7, 0, 0], "LeftUpperArm": [0, 0, -11.5], "LeftLowerArm": [21, 0, 0], "LeftHand": [7, 0, 0]}},
+  {"t": 2.0, "pose": {"LowerTorso": [0, -3, -0.6, -0.03, -0.03, 0], "UpperTorso": [1.8, 3, 0.8], "Head": [-1, -2, 0], "RightUpperArm": [2, 0, 10.5], "RightLowerArm": [18, 0, 0], "RightHand": [7, 0, 0], "LeftUpperArm": [0, 0, -11.5], "LeftLowerArm": [21, 0, 0], "LeftHand": [7, 0, 0]}}
+ ]
+}

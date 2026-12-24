@@ -1,7 +1,7 @@
 --!strict
 -- Server-side trade state machine with escrow locks.
--- Offers can change only while open; any change clears both acceptances; commit re-validates
--- ownership and applies both sides through Ledger.applyPair with no yield in between.
+-- Offers can change only while open; any change clears both acceptances and raises the revision,
+-- so an accept for an offer the player has not seen is refused. Commit re-validates ownership and applies both sides through Ledger.applyPair with no yield in between.
 
 local Ledger = require(script.Parent.Ledger)
 
@@ -17,6 +17,7 @@ export type Trade = {
 	offers: { [Player]: Offer },
 	accepted: { [Player]: boolean },
 	state: "open" | "committed" | "cancelled",
+	revision: number, -- goes up on every offer change; an accept must name the current one
 	expiresAt: number, -- os.clock() deadline; an unfinished trade is cancelled after it
 }
 
@@ -50,7 +51,8 @@ local function close(trade: Trade, state: "committed" | "cancelled")
 end
 
 -- Returns nil plus a reason when either player already has an open trade.
-local function open(first: Player, second: Player, lifetimeSeconds: number): (Trade?, string?)
+-- `id` is for tests; normally a GUID is generated.
+local function open(first: Player, second: Player, lifetimeSeconds: number, id: string?): (Trade?, string?)
 	if first == second then
 		return nil, "cannot trade with yourself"
 	end
@@ -58,11 +60,12 @@ local function open(first: Player, second: Player, lifetimeSeconds: number): (Tr
 		return nil, "a player is already trading"
 	end
 	local trade: Trade = {
-		id = game:GetService("HttpService"):GenerateGUID(false),
+		id = id or game:GetService("HttpService"):GenerateGUID(false),
 		players = { first, second },
 		offers = { [first] = emptyOffer(), [second] = emptyOffer() },
 		accepted = { [first] = false, [second] = false },
 		state = "open",
+		revision = 0,
 		expiresAt = os.clock() + lifetimeSeconds,
 	}
 	openByPlayer[first] = trade
@@ -140,6 +143,7 @@ local function setOffer(trade: Trade, player: Player, offer: Offer, wallet: Ledg
 	for participant in trade.accepted do
 		trade.accepted[participant] = false -- any change requires both to accept again
 	end
+	trade.revision += 1
 	return true, nil
 end
 
@@ -169,10 +173,21 @@ local function changeFor(give: Offer, receive: Offer, receiverItems: { Ledger.It
 end
 
 -- Marks acceptance; when both have accepted, commits atomically in memory.
+-- `revision` is the one shown on the accepting player's screen. Without it, swapping the offer a
+-- moment before the other player clicks makes them accept something they never saw.
 -- Returns "waiting", "committed", or a failure reason. The caller then persists (see trading.md).
-local function accept(trade: Trade, player: Player, wallets: { [Player]: Ledger.Wallet }, limits: Ledger.Limits): string
+local function accept(
+	trade: Trade,
+	player: Player,
+	revision: number,
+	wallets: { [Player]: Ledger.Wallet },
+	limits: Ledger.Limits
+): string
 	if not isLive(trade) or trade.accepted[player] == nil then
 		return "trade not open"
+	end
+	if revision ~= trade.revision then
+		return "offer changed"
 	end
 	trade.accepted[player] = true
 	local first, second = trade.players[1], trade.players[2]

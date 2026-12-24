@@ -32,6 +32,39 @@ local function send(request: Request): boolean
 	return ok
 end
 
+-- The call itself failed, so nobody left: retry everyone together, or a party ends up spread
+-- over different servers.
+local function retryGroup(request: Request)
+	const maxAttempts = 4
+	if request.attempts >= maxAttempts then
+		for _, player in request.players do
+			if pending[player] == request then
+				pending[player] = nil
+				if onGiveUp then
+					onGiveUp(player, "teleport call failed")
+				end
+			end
+		end
+		return
+	end
+	task.delay(math.min(2 ^ request.attempts, 15) + math.random(), function()
+		local present: { Player } = {}
+		for _, player in request.players do
+			if player.Parent ~= nil and pending[player] == request then
+				present[#present + 1] = player
+			end
+		end
+		if #present == 0 then
+			return
+		end
+		request.players = present
+		if not send(request) then
+			retryGroup(request)
+		end
+	end)
+end
+
+-- One player's teleport failed after the call was accepted (TeleportInitFailed).
 local function retryLater(request: Request, player: Player, reason: string)
 	const maxAttempts = 4
 	if request.attempts >= maxAttempts then
@@ -99,9 +132,7 @@ function Teleporter.teleport(placeId: number, players: { Player }, reservedServe
 	if send(request) then
 		return true
 	end
-	for _, player in players do
-		retryLater(request, player, "teleport call failed")
-	end
+	retryGroup(request)
 	return false
 end
 

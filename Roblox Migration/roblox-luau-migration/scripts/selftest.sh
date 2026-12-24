@@ -8,5 +8,12 @@ for item in "wait x1" "spawn x1" "body movers x1" "FindPartOnRay x1" "Instance.n
   echo "$out" | grep -qF "$item" || { echo "MISSING: $item"; status=1; }
 done
 python3 scripts/inventory.py evals/fixtures/modern.luau | grep -q "1 files scanned, 0 need work" || { echo "modern fixture flagged"; status=1; }
+work="$(mktemp -d)"
+cp evals/fixtures/codemod_in.lua "$work/file.lua"
+python3 scripts/codemod.py "$work/file.lua" >/dev/null
+cmp -s evals/fixtures/codemod_in.lua "$work/file.lua" || { echo "codemod dry run changed the file"; status=1; }
+python3 scripts/codemod.py --write "$work/file.lua" | grep -q "REVIEW .*tick()" || { echo "codemod did not flag tick()"; status=1; }
+diff evals/fixtures/codemod_out.lua "$work/file.lua" || { echo "codemod output differs"; status=1; }
+rm -r "${work:?}"
 [ $status -eq 0 ] && echo "selftest ok"
 exit $status

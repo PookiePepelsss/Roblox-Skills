@@ -132,7 +132,7 @@ def check(name: str, src: str):
             problems.append("DataStore code without BindToClose save")
         if not re.search(r"\bloaded\b", joined, re.I):
             problems.append("DataStore code without a loaded flag")
-        if "UpdateAsync" not in joined:
+        if "UpdateAsync" not in joined and "SessionStore" not in joined:  # SessionStore wraps it
             problems.append("DataStore code without UpdateAsync")
 
     for start, body in hot_blocks(code_lines):

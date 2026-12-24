@@ -1,0 +1,24 @@
+{
+ "name": "HitSpark",
+ "eye": [4, 4.5, 9],
+ "duration": 0.55,
+ "lookAt": [0, 3, 0],
+ "emitters": {
+  "Flash": {"texture": "star", "lifetime": [0.09, 0.09], "size": [[0, 3.2], [1, 5]], "transparency": [[0, 0], [1, 1]], "color": [[0, "#ffffff"], [1, "#ffb45a"]], "brightness": 5, "zOffset": 4, "rotation": [0, 360], "at": [0, 3, 0]},
+  "Core": {"texture": "glow", "lifetime": [0.12, 0.12], "size": [[0, 2.6], [1, 0.6]], "transparency": [[0, 0], [1, 1]], "color": [[0, "#ffffff"], [1, "#ffd9a0"]], "brightness": 5, "zOffset": 5, "at": [0, 3, 0]},
+  "Sparks": {"texture": "glow", "lifetime": [0.16, 0.34], "size": [[0, 0.55], [1, 0.0825]], "transparency": [[0, 0], [0.7, 0.1], [1, 1]], "color": [[0, "#ffffff"], [0.35, "#ffb03c"], [1, "#ff4a1e"]], "speed": [22, 46], "spread": [180, 180], "drag": 5, "velocity": "Parallel", "squash": -2.2, "brightness": 6, "zOffset": 2, "at": [0, 3, 0]},
+  "Puff": {"texture": "smoke", "lifetime": [0.3, 0.5], "size": [[0, 0.8], [1, 2.6]], "transparency": [[0, 1], [0.12, 0.35], [0.5, 0.6], [1, 1]], "color": [[0, "#d8c4b0"], [1, "#6b5a55"]], "speed": [3, 7], "spread": [180, 180], "drag": 3, "emission": 0, "influence": 0.6, "rotation": [0, 360], "rotSpeed": [-40, 40], "zOffset": -1, "churn": 0.8, "at": [0, 3, 0]}
+ },
+ "lights": {
+  "Glow": {"color": "#ffb060", "range": 12, "at": [0, 3, 0]}
+ },
+ "steps": [
+  {"at": 0, "action": "emit", "target": "Flash", "count": 1},
+  {"at": 0, "action": "emit", "target": "Core", "count": 1},
+  {"at": 0, "action": "tween", "target": "Glow", "goal": {"Brightness": 3}, "time": 0.03},
+  {"at": 0, "action": "shake", "strength": 0.18},
+  {"at": 0.015, "action": "emit", "target": "Sparks", "count": 14},
+  {"at": 0.03, "action": "emit", "target": "Puff", "count": 4},
+  {"at": 0.04, "action": "tween", "target": "Glow", "goal": {"Brightness": 0}, "time": 0.14}
+ ]
+}

@@ -62,6 +62,61 @@ function Schema.vector3(maxMagnitude: number): Validator
 	end
 end
 
+-- Finite position within range and a real rotation: a client can send a CFrame whose axes are
+-- stretched or NaN, which corrupts anything it is applied to.
+function Schema.cframe(maxMagnitude: number): Validator
+	return function(value: unknown): boolean
+		if typeof(value) ~= "CFrame" then
+			return false
+		end
+		local frame = value
+		if not isFinite(frame.Position.Magnitude) or frame.Position.Magnitude > maxMagnitude then
+			return false
+		end
+		local right, up, back = frame.XVector, frame.YVector, frame.ZVector
+		local function isUnit(axis: Vector3): boolean
+			return math.abs(axis.Magnitude - 1) < 0.01
+		end
+		-- Comparisons with NaN are false, so NaN axes fail here too.
+		return isUnit(right) and isUnit(up) and isUnit(back) and math.abs(right:Dot(up)) < 0.01 and right:Cross(up):Dot(back) > 0.98
+	end
+end
+
+-- A buffer of an exact or bounded length. Check decoded values separately.
+function Schema.buffer(minBytes: number, maxBytes: number): Validator
+	return function(value: unknown): boolean
+		if type(value) ~= "buffer" then
+			return false
+		end
+		local length = buffer.len(value)
+		return length >= minBytes and length <= maxBytes
+	end
+end
+
+-- An item of one Enum, e.g. Schema.enum(Enum.KeyCode).
+function Schema.enum(expected: Enum): Validator
+	return function(value: unknown): boolean
+		return typeof(value) == "EnumItem" and value.EnumType == expected
+	end
+end
+
+-- A dictionary with validated keys and values and a size cap.
+function Schema.map(keyValidator: Validator, valueValidator: Validator, maxEntries: number): Validator
+	return function(value: unknown): boolean
+		if type(value) ~= "table" or getmetatable(value) ~= nil then
+			return false
+		end
+		local count = 0
+		for key, element in value :: { [any]: any } do
+			count += 1
+			if count > maxEntries or not keyValidator(key) or not valueValidator(element) then
+				return false
+			end
+		end
+		return true
+	end
+end
+
 function Schema.optional(inner: Validator): Validator
 	return function(value: unknown): boolean
 		return value == nil or inner(value)

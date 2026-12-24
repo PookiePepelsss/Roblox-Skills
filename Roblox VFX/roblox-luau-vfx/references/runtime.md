@@ -3,7 +3,7 @@
 ## Where effects run
 
 - **Clients play effects; the server never builds them.** The server sends one small event per cast through the networking registry (`roblox-luau-networking`): effect name, origin CFrame or attacker and target, and `workspace:GetServerTimeNow()` at cast.
-- **The caster plays immediately** on input (prediction) and the server confirms the cast; other clients play on the event and skip ahead by the elapsed time for long effects (start the timeline at `now - castTime` and drop steps already past).
+- **The caster plays immediately** on input (prediction) and the server confirms the cast; other clients play on the event and pass `startAt = workspace:GetServerTimeNow() - castTime`, so everyone sees the peak together. The timeline drops one-shot steps that are already past and jumps tweens to where they should be.
 - Effects never decide anything: damage and hits stay server-side. An effect that shows a hit the server rejected is a cosmetic misprediction, so keep predicted effects short.
 - Time hits to animation markers on the caster (`roblox-luau-animation`): the marker triggers the effect, the server decides the damage.
 
@@ -16,10 +16,10 @@ local VfxTimeline = require(ReplicatedStorage.Shared.Vfx.VfxTimeline)
 local Effects = require(ReplicatedStorage.Shared.Vfx.Effects) -- name -> Spec
 
 local castRemote = Net.remote("CastEffect") :: RemoteEvent
-castRemote.OnClientEvent:Connect(function(effectName: string, origin: CFrame)
+castRemote.OnClientEvent:Connect(function(effectName: string, origin: CFrame, castTime: number)
 	local spec = Effects[effectName]
 	if spec then
-		VfxTimeline.play(spec, origin)
+		VfxTimeline.play(spec, origin, { startAt = math.max(0, workspace:GetServerTimeNow() - castTime) })
 	end
 end)
 ```
@@ -28,11 +28,13 @@ end)
 
 - `VfxTimeline` pools up to 8 copies per template, restores tweened properties, cancels tweens, clears particles, and destroys extras.
 - `spec.duration` must cover the last step plus the longest particle lifetime, or particles are cut off.
-- Effects that follow a part (auras, charge-ups) pass `follow`; when the part leaves, the effect still ends at its duration.
+- Effects that follow a part (auras, charge-ups) pass `{ follow = part }`. `play` returns a handle: `stop()` ends emission and lets live particles fade, `cancel()` removes it at once. Keep the handle for anything interruptible (charge-ups, channels, auras) and stop it when the character dies or the move is cancelled.
+- `{ scale = 1.5 }` resizes the whole effect.
 
 ## Quality and accessibility
 
 - `VfxTimeline` scales emit counts by the player's graphics quality (0.4x at the lowest manual level).
+- Shake and flash fade with distance and reach zero at `impactRadius` (default 90 studs), so a distant fight never shakes this player's camera.
 - Distance culling: effects beyond `maxDistance` (default 300 studs) from the camera are skipped.
 - Camera shake is cut to a quarter when the engine reports reduced motion; screen flashes are capped and spaced at least 0.33 s apart (photosensitivity).
 - Test at the lowest and highest graphics quality and on a phone-sized viewport.

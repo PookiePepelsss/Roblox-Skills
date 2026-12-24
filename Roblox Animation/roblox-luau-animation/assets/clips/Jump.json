@@ -1,0 +1,13 @@
+{
+ "name": "Jump",
+ "length": 0.4,
+ "loop": false,
+ "priority": "Movement",
+ "airborne": true,
+ "lag": {"RightLowerArm": 0.03, "LeftLowerArm": 0.03},
+ "keys": [
+  {"t": 0, "ease": "out", "pose": {"LowerTorso": [-6, 0, 0, 0, -0.55, 0], "UpperTorso": [-20, 0, 0], "Head": [14, 0, 0], "RightUpperArm": [-36, 0, 14], "RightLowerArm": [20, 0, 0], "LeftUpperArm": [-36, 0, -14], "LeftLowerArm": [20, 0, 0]}, "feet": {"R": {"x": 0.45, "y": 0, "z": 0.1, "pitch": 0, "yaw": 0, "knee": 0}, "L": {"x": -0.45, "y": 0, "z": -0.1, "pitch": 0, "yaw": 0, "knee": 0}}},
+  {"t": 0.12, "ease": "inout", "pose": {"LowerTorso": [2, 0, 0, 0, 0, 0], "UpperTorso": [6, 0, 0], "Head": [-14, 0, 0], "RightUpperArm": [128, 0, 18], "RightLowerArm": [34, 0, 0], "LeftUpperArm": [112, 0, -18], "LeftLowerArm": [34, 0, 0]}, "feet": {"R": {"x": 0.42, "y": 0.12, "z": 0.45, "pitch": -58, "yaw": 0, "knee": 0}, "L": {"x": -0.42, "y": 0.1, "z": 0.3, "pitch": -54, "yaw": 0, "knee": 0}}},
+  {"t": 0.4, "pose": {"LowerTorso": [-4, -6, 0, 0, 0, 0], "UpperTorso": [-6, 8, 0], "Head": [-2, -4, 0], "RightUpperArm": [86, 0, 30], "RightLowerArm": [44, 0, 0], "LeftUpperArm": [64, 0, -34], "LeftLowerArm": [48, 0, 0]}, "feet": {"R": {"x": 0.42, "y": 0.95, "z": -0.55, "pitch": -10, "yaw": 0, "knee": 0}, "L": {"x": -0.42, "y": 0.5, "z": 0.65, "pitch": -48, "yaw": 0, "knee": 0}}}
+ ]
+}

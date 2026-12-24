@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # Runs every skills/*/tests/*.spec.luau with the Luau CLI. Each spec runs in a temp folder
-# holding TestKit, its own skill's assets, and the spec, so string requires ("./Ledger") resolve.
+# holding the test harness, its own skill's assets, and the spec. Assets find each other with
+# require(script.Parent.X) in Roblox; the copies are rewritten to require("./X") for the CLI.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-testkit="Roblox Testing/roblox-luau-testing/assets/TestKit.luau"
+harness="Roblox Testing/roblox-luau-testing/assets"
 status=0
 found=0
 while IFS= read -r -d '' spec; do
   found=$((found + 1))
   skill_dir="$(dirname "$(dirname "$spec")")"
   work="$(mktemp -d)"
-  cp "$testkit" "$work/"
+  cp "$harness/TestKit.luau" "$harness/MockDataStore.luau" "$work/"
   cp "$skill_dir"/assets/*.luau "$work/"
+  sed -i -E 's/require\(script\.Parent\.(\w+)\)/require(".\/\1")/' "$work"/*.luau
   cp "$spec" "$work/"
   echo "== $spec"
   if ! (cd "$work" && luau "$(basename "$spec")"); then

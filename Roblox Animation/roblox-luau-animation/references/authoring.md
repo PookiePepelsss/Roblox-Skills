@@ -22,19 +22,31 @@ After generating, run the polish checklist in `principles.md`. Retiming only (fa
 
 Never run it against a place the user has not said is safe to change.
 
-## 2. Code-built KeyframeSequence (`assets/KeyframeBuilder.luau`)
+## 2. Preview tool (`scripts/animtool.py`): see the clip before Studio
+
+Use this whenever a shell is available. It needs Python with numpy and opencv (`pip install numpy opencv-python-headless`). Clips are JSON (format in the script's header, examples in `assets/clips/`).
+
+1. Write the JSON: a few key poses, foot targets, markers, `lag`.
+2. `preview` to a PNG and **look at the image**. Check silhouette, weight over the feet, wind-up size, head direction, and that the strike travels in an arc. Use `side` and `front34` together; one view hides half the faults.
+3. `check` for foot slide, floor contact, loop seams, joint limits, strike contrast, balance.
+4. Adjust and repeat. Two or three rounds is normal; do not hand over a clip you have not looked at.
+5. `export` (and `export --r6`) to Luau, then `KeyframeBuilder.buildTracks`.
+
+The preview uses standard block proportions. Avatars with other proportions scale the offsets, so check contacts once on the real rig.
+
+## 3. Code-built KeyframeSequence (`assets/KeyframeBuilder.luau`)
 
 Best for precise or mechanical motion and for small additive clips. You write key poses as joint offsets per R15 part, with times, easing, and markers.
 
 - Part names and nesting follow the rig: R15 (`HumanoidRootPart > LowerTorso > UpperTorso > Head`, arms under `UpperTorso`, legs under `LowerTorso`) or R6 (`rig = "R6"`: `HumanoidRootPart > Torso > Head`, `Left Arm`, `Right Arm`, `Left Leg`, `Right Leg`).
 - Start from `Poses` and adjust; `Poses.blend` makes in-between poses; `KeyframeBuilder.layer` adds small offsets (breathing, recoil) on top; `KeyframeBuilder.mirror` makes the other-side version.
-- Offsets are rotations (and small translations) relative to the rest pose. `assets/Poses.luau` documents the axis convention for default R15 joints (+X swings a limb forward and up; +Y turns the torso left; +Z moves the right arm out and the left arm in). Custom rigs can differ: preview one test key before writing the rest.
+- Offsets are rotations (and small translations) relative to the rest pose. `assets/Poses.luau` documents the axis convention for default R15 joints (+X swings an arm or leg forward and up but leans a torso or the head BACK, because those extend up from their joint; +Y turns left; +Z moves the right arm out and the left arm in). The builder converts to R6's rotated joint frames, so the same axes work on both rigs. Custom rigs can differ: preview one test key before writing the rest.
 - Key only the parts that move; key every moving part at the first and last keys.
 - Build, then preview in Studio with `KeyframeBuilder.preview` on a test rig (`Animator:LoadAnimation`).
 
 `CurveAnimation` stores one curve per channel and suits fine-tuned curves; the Animation Editor can convert between formats. Use it when the user's pipeline already does.
 
-## 3. Animation Editor plan (user authors)
+## 4. Animation Editor plan (user authors)
 
 When the user animates by hand, give them a plan they can key directly:
 
@@ -49,7 +61,7 @@ f22  Recovery: back toward ready, ease InOut
 Polish: offset shoulder > elbow > wrist by 1-2 f on f6 and f17; settle on f22.
 ```
 
-## 4. Preview and publish
+## 5. Preview and publish
 
 - Preview unpublished clips in Studio only: `KeyframeSequenceProvider:RegisterKeyframeSequence(sequence)` returns a temporary id for local testing. It does not work in live games.
 - Publishing creates an asset the game can use; the user does it from the Animation Clip Editor or the generation result card. In general an animation must be owned by the experience owner (the user or group) to play in that experience; check the current asset permission rules if a published clip will not play.

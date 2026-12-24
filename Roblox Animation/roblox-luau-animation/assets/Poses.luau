@@ -1,7 +1,9 @@
 --!strict
 -- Starting poses for hand-keyed R15 clips, as joint offsets for KeyframeBuilder.
--- Axis convention for default R15 joints (X right, Y up, Z back), from the joint frames:
---   +X rotation swings a limb forward and up; -X swings it back.
+-- Axis convention (X right, Y up, Z back), checked with scripts/animtool.py preview:
+--   +X rotation swings an ARM or LEG forward and up; it bends an elbow, and -X bends a knee.
+--   +X on a TORSO or the HEAD leans it BACK, because they extend up from the joint. Lean
+--   forward with -X.
 --   +Y rotation on UpperTorso or LowerTorso turns the body to its left.
 --   +Z rotation moves the RIGHT arm out to the side and the LEFT arm across the body.
 -- Confirm a pose in preview before building a whole clip on it.
@@ -16,8 +18,8 @@ local Poses = {}
 function Poses.ready(): Pose
 	return {
 		LowerTorso = CFrame.new(0, -0.15, 0),
-		UpperTorso = CFrame.Angles(rad(8), rad(-10), 0),
-		Head = CFrame.Angles(rad(-6), rad(10), 0),
+		UpperTorso = CFrame.Angles(rad(-8), rad(-10), 0),
+		Head = CFrame.Angles(rad(6), rad(10), 0),
 		RightUpperArm = CFrame.Angles(rad(25), 0, rad(12)),
 		RightLowerArm = CFrame.Angles(rad(35), 0, 0),
 		LeftUpperArm = CFrame.Angles(rad(30), 0, rad(-12)),
@@ -33,7 +35,7 @@ end
 function Poses.guard(): Pose
 	return {
 		LowerTorso = CFrame.new(0, -0.2, 0),
-		UpperTorso = CFrame.Angles(rad(10), 0, 0),
+		UpperTorso = CFrame.Angles(rad(-10), 0, 0),
 		RightUpperArm = CFrame.Angles(rad(70), 0, rad(-10)),
 		RightLowerArm = CFrame.Angles(rad(50), 0, 0),
 		LeftUpperArm = CFrame.Angles(rad(45), 0, rad(-20)),
@@ -49,8 +51,8 @@ end
 function Poses.crouch(): Pose
 	return {
 		LowerTorso = CFrame.new(0, -0.9, 0),
-		UpperTorso = CFrame.Angles(rad(25), 0, 0),
-		Head = CFrame.Angles(rad(-20), 0, 0),
+		UpperTorso = CFrame.Angles(rad(-25), 0, 0),
+		Head = CFrame.Angles(rad(20), 0, 0),
 		RightUpperLeg = CFrame.Angles(rad(70), 0, 0),
 		RightLowerLeg = CFrame.Angles(rad(-100), 0, 0),
 		RightFoot = CFrame.Angles(rad(30), 0, 0),
@@ -65,16 +67,16 @@ end
 -- Forward lean for sprints: chest ahead of hips, head stays level.
 function Poses.sprintLean(): Pose
 	return {
-		UpperTorso = CFrame.Angles(rad(18), 0, 0),
-		Head = CFrame.Angles(rad(-14), 0, 0),
+		UpperTorso = CFrame.Angles(rad(-18), 0, 0),
+		Head = CFrame.Angles(rad(14), 0, 0),
 	}
 end
 
 -- Recoil from a hit to the front: chest snaps back, head lags, arms fly forward and out.
 function Poses.hitFront(): Pose
 	return {
-		UpperTorso = CFrame.Angles(rad(-18), 0, 0),
-		Head = CFrame.Angles(rad(12), 0, 0),
+		UpperTorso = CFrame.Angles(rad(18), 0, 0),
+		Head = CFrame.Angles(rad(-12), 0, 0),
 		RightUpperArm = CFrame.Angles(rad(35), 0, rad(25)),
 		LeftUpperArm = CFrame.Angles(rad(35), 0, rad(-25)),
 	}
@@ -83,8 +85,8 @@ end
 -- Arms up in celebration.
 function Poses.cheer(): Pose
 	return {
-		UpperTorso = CFrame.Angles(rad(-8), 0, 0),
-		Head = CFrame.Angles(rad(-15), 0, 0),
+		UpperTorso = CFrame.Angles(rad(8), 0, 0),
+		Head = CFrame.Angles(rad(15), 0, 0),
 		RightUpperArm = CFrame.Angles(rad(160), 0, rad(15)),
 		RightLowerArm = CFrame.Angles(rad(10), 0, 0),
 		LeftUpperArm = CFrame.Angles(rad(160), 0, rad(-15)),

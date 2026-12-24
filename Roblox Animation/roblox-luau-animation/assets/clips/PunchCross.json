@@ -1,0 +1,15 @@
+{
+ "name": "PunchCross",
+ "length": 0.56,
+ "loop": false,
+ "priority": "Action",
+ "lag": {"RightLowerArm": 0.012, "RightHand": 0.02, "Head": 0.015},
+ "markers": [{"t": 0.2, "name": "Hit"}],
+ "keys": [
+  {"t": 0, "ease": "inout", "pose": {"LowerTorso": [-4, -20, 0, 0, -0.32, 0], "UpperTorso": [-10, -8, 0], "Head": [8, 26, 0], "RightUpperArm": [46, 0, 6], "RightLowerArm": [116, 0, 0], "LeftUpperArm": [56, 0, -6], "LeftLowerArm": [102, 0, 0]}, "feet": {"R": {"x": 0.5, "y": 0, "z": 0.55, "pitch": 0, "yaw": -30, "knee": 0}, "L": {"x": -0.45, "y": 0, "z": -0.5, "pitch": 0, "yaw": 6, "knee": 0}}},
+  {"t": 0.13, "ease": "in", "pose": {"LowerTorso": [-2, -36, 0, 0.06, -0.42, 0.16], "UpperTorso": [-6, -26, -3], "Head": [5, 58, 0], "RightUpperArm": [8, 0, 16], "RightLowerArm": [128, 0, 0], "LeftUpperArm": [64, 0, -2], "LeftLowerArm": [96, 0, 0]}, "feet": {"R": {"x": 0.5, "y": 0, "z": 0.55, "pitch": 0, "yaw": -30, "knee": 0}, "L": {"x": -0.45, "y": 0, "z": -0.5, "pitch": 0, "yaw": 6, "knee": 0}}},
+  {"t": 0.21, "ease": "out", "pose": {"LowerTorso": [-9, 26, 0, -0.06, -0.52, -0.3], "UpperTorso": [-18, 38, 3], "Head": [14, -56, 0], "RightUpperArm": [94, 16, -10], "RightLowerArm": [3, 0, 0], "LeftUpperArm": [36, 0, -10], "LeftLowerArm": [126, 0, 0]}, "feet": {"L": {"x": -0.45, "y": 0, "z": -0.8, "pitch": 0, "yaw": 10, "knee": 0}, "R": {"x": 0.5, "y": 0, "z": 0.5, "pitch": -34, "yaw": 10, "knee": 0}}},
+  {"t": 0.28, "ease": "inout", "pose": {"LowerTorso": [-9, 30, 0, -0.06, -0.52, -0.32], "UpperTorso": [-19, 42, 3], "RightUpperArm": [92, 20, -12], "RightLowerArm": [5, 0, 0]}, "feet": {"L": {"x": -0.45, "y": 0, "z": -0.8, "pitch": 0, "yaw": 10, "knee": 0}, "R": {"x": 0.5, "y": 0, "z": 0.5, "pitch": -36, "yaw": 12, "knee": 0}}},
+  {"t": 0.56, "pose": {"LowerTorso": [-4, -20, 0, 0, -0.32, 0], "UpperTorso": [-10, -8, 0], "Head": [8, 26, 0], "RightUpperArm": [46, 0, 6], "RightLowerArm": [116, 0, 0], "LeftUpperArm": [56, 0, -6], "LeftLowerArm": [102, 0, 0]}, "feet": {"R": {"x": 0.5, "y": 0, "z": 0.55, "pitch": 0, "yaw": -30, "knee": 0}, "L": {"x": -0.45, "y": 0, "z": -0.5, "pitch": 0, "yaw": 6, "knee": 0}}}
+ ]
+}

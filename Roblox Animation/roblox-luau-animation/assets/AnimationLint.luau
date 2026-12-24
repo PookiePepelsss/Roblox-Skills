@@ -111,6 +111,15 @@ local function analyze(summary: Summary): { Finding }
 		end
 	end
 
+	-- Baked clips (dense straight-line keys) carry their easing in the samples, so the
+	-- per-key style checks below would only report the baking.
+	local sampleCount, jointCount = 0, 0
+	for _, samples in summary.joints do
+		sampleCount += #samples
+		jointCount += 1
+	end
+	local baked = jointCount > 0 and summary.length > 0 and sampleCount / jointCount / summary.length > 8
+
 	-- Every multi-key joint keyed on exactly the same frames reads as robotic.
 	local signature: string? = nil
 	local sameTiming, multiKeyJoints = true, 0
@@ -125,7 +134,7 @@ local function analyze(summary: Summary): { Finding }
 			end
 		end
 	end
-	if multiKeyJoints >= 3 and sameTiming then
+	if multiKeyJoints >= 3 and sameTiming and not baked then
 		add("overlap", "check", "every moving joint keys on the same frames; offset the chain by 1-3 frames (shoulder, then elbow, then hand)")
 	end
 
@@ -157,14 +166,14 @@ local function analyze(summary: Summary): { Finding }
 		end
 	end
 
-	if totalKeys > 0 and linearKeys / totalKeys > 0.7 then
+	if totalKeys > 0 and linearKeys / totalKeys > 0.7 and not baked then
 		add("easing", "check", "most keys use Linear easing; use CubicV2 InOut, and Out into impacts")
 	end
 
 	if isActionPriority(summary.priority) and not summary.loop and fastestSpeed > 0 then
 		if fastestSpeed < 300 then
 			add("floaty", "check", string.format("the fastest motion is %.0f degrees per second; an action this slow can read floaty", fastestSpeed))
-		elseif fastestBefore < fastestDuration then
+		elseif fastestBefore < fastestDuration and not baked then
 			add("anticipation", "check", string.format("the fastest move (%s, %.2f s) is not preceded by a longer wind-up; lengthen the anticipation", fastestJoint, fastestDuration))
 		end
 	end

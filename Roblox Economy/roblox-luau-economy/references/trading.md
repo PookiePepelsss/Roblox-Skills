@@ -4,7 +4,7 @@
 
 1. Server opens a trade between two loaded players on the same server with a lifetime (`Trade.open(a, b, 120)`). A player can be in one open trade at a time, so the same coins cannot be offered twice. Never cross-server trades without the protocol below.
 2. Each side sets an offer through a validated remote; the server checks ownership now and locks offered items in escrow (an item can be in one open trade).
-3. Any offer change clears both acceptances. Show a short countdown on the client before accept is enabled (social-engineering guard; UX only).
+3. Any offer change clears both acceptances and raises `trade.revision`. Send the revision with every offer update, and have the client send back the one it is showing: `Trade.accept(trade, player, revision, wallets, limits)` refuses a stale one. Clearing acceptances alone is not enough: a scammer swaps the offer just before the victim clicks, and the click then lands on the new offer. Also disable the accept button for about 3 s after a change (UX only).
 4. On the second accept, the server re-validates both wallets and applies both sides with `Ledger.applyPair` in one block with no yield.
 5. Leaving, disconnecting, a failed re-validation, or the lifetime running out cancels and releases locks. Call `Trade.sweep()` every few seconds from one server loop so abandoned trades free their items even if nobody touches them again.
 
@@ -29,6 +29,7 @@ Every step is idempotent, so a crash at any point resolves to "both sides" or "n
 
 - Offer an item, then trade it in a second trade: second offer rejected.
 - Offer, the other side accepts, change offer: acceptances reset.
+- Accept with an old revision after the other side changed their offer: refused, nothing changes.
 - Leave between accepts: trade cancelled, locks released.
 - Item removed by another transaction after it was offered: commit re-validation fails, nothing changes.
 - Same trade id applied twice: duplicate, no change.

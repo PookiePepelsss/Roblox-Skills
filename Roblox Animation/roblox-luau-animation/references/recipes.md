@@ -1,60 +1,52 @@
 # Recipes
 
-Directions of rotation depend on each joint's frame: preview the first key and flip signs if a limb moves the wrong way, then write the rest.
+## Start from the clip library
 
-## Sword slash (hand-keyed, code-built)
+`assets/Clips.luau` (R15) and `assets/ClipsR6.luau` hold 20 baked clips, each reviewed frame by frame in the preview tool. They are large data files: copy them into the project, do not read them. The editable sources are `assets/clips/<Name>.json`.
+
+| Clip | Notes |
+|---|---|
+| `Idle`, `SwordIdle` | Breathing loops with trailing arms |
+| `Walk` (5 studs/s), `Run` (16 studs/s) | Planted feet; `authoredSpeed` drives `AnimationPlayer.matchSpeed` |
+| `Jump`, `Fall`, `Land`, `Dash` | Movement states |
+| `SwordSlash1`, `SwordSlash2`, `SwordSlam` | Three-hit combo from the same ready pose; marker `Hit` |
+| `PunchJab`, `PunchCross`, `Block` | Unarmed, shared guard pose; marker `Hit` |
+| `CastSpell` | Markers `Charge`, `Release` |
+| `HitFront`, `HitBack`, `Death` | Reactions; `Death` has marker `BodyFall` |
+| `Wave`, `Cheer` | Emotes |
 
 ```lua
 --!strict
+-- Studio: turn a library clip into a KeyframeSequence, preview it, then publish it.
 local ServerStorage = game:GetService("ServerStorage")
-local KeyframeBuilder = require(ServerStorage.AnimationTools.KeyframeBuilder)
+local AnimationTools = ServerStorage.AnimationTools
+local Clips = require(AnimationTools.Clips)
+local KeyframeBuilder = require(AnimationTools.KeyframeBuilder)
 
-local rad = math.rad
+local sequence = KeyframeBuilder.buildTracks(Clips.SwordSlash1)
+sequence.Parent = ServerStorage -- save from here with the Animation Clip Editor
+local animation = KeyframeBuilder.preview(sequence) -- Studio-only temporary id
 
--- Ready -> anticipation -> strike (marker) -> overshoot -> follow-through -> recovery.
--- Shoulder leads, elbow and hand trail by a key or ease, which reads as overlap.
-local slash = KeyframeBuilder.build({
-	name = "SwordSlash",
-	loop = false,
-	priority = Enum.AnimationPriority.Action,
-	keys = {
-		{ time = 0, poses = {
-			UpperTorso = CFrame.Angles(0, 0, 0),
-			RightUpperArm = CFrame.Angles(rad(10), 0, rad(-10)),
-			RightLowerArm = CFrame.Angles(rad(15), 0, 0),
-		} },
-		{ time = 0.2, poses = { -- anticipation: coil away from the target
-			UpperTorso = CFrame.Angles(0, rad(-35), 0),
-			RightUpperArm = CFrame.Angles(rad(120), 0, rad(-30)),
-			RightLowerArm = CFrame.Angles(rad(60), 0, 0),
-		}, direction = Enum.PoseEasingDirection.Out },
-		{ time = 0.3, marker = "Hit", poses = { -- strike: fast, through the target
-			UpperTorso = CFrame.Angles(0, rad(30), 0),
-			RightUpperArm = CFrame.Angles(rad(20), 0, rad(40)),
-			RightLowerArm = CFrame.Angles(rad(10), 0, 0),
-		}, direction = Enum.PoseEasingDirection.Out },
-		{ time = 0.36, poses = { -- overshoot and impact hold
-			UpperTorso = CFrame.Angles(0, rad(36), 0),
-			RightUpperArm = CFrame.Angles(rad(10), 0, rad(48)),
-		} },
-		{ time = 0.55, poses = { -- follow-through: chest leads, arm trails
-			UpperTorso = CFrame.Angles(0, rad(20), 0),
-			RightUpperArm = CFrame.Angles(rad(-10), 0, rad(35)),
-			RightLowerArm = CFrame.Angles(rad(25), 0, 0),
-		} },
-		{ time = 0.75, poses = { -- recovery to ready
-			UpperTorso = CFrame.Angles(0, 0, 0),
-			RightUpperArm = CFrame.Angles(rad(10), 0, rad(-10)),
-			RightLowerArm = CFrame.Angles(rad(15), 0, 0),
-		} },
-	},
-})
-slash.Parent = ServerStorage
-
-return slash
+return animation
 ```
 
-Timing check: anticipation 0.2 s, strike 0.1 s (2:1 contrast), overshoot 0.06 s, follow-through 0.19 s, recovery 0.2 s, matching the medium attack row in `principles.md`.
+## New clip from JSON
+
+Copy the nearest file in `assets/clips/`, change it, and look at it:
+
+```
+python3 scripts/animtool.py preview my.json out.png --view side,front34 --frames 10
+python3 scripts/animtool.py check my.json
+python3 scripts/animtool.py export MyClips.luau my.json        # add --r6 for an R6 rig
+```
+
+What makes the library clips work, worth copying into every new clip:
+
+- **Wind-up, strike, hold.** `SwordSlash1` coils for 0.22 s (`inout`, then a 0.04 s stretch), strikes in 0.07 s (`in`), overshoots for 0.11 s (`out`), and takes 0.32 s to recover.
+- **The hips lead.** `LowerTorso` turns first and moves toward the target; the front foot steps with it. An attack that only moves the arm looks weak.
+- **The head stays on target.** `Head` yaw is roughly the negative of hips plus chest yaw.
+- **`lag`** trails elbows, hands, and the head by 0.02-0.05 s in fast clips and 0.1-0.3 s in idles. That is the overlap; no extra keys needed.
+- **Feet are targets, not angles.** Give positions; the tool solves the legs.
 
 ## Idle breathing loop
 
@@ -62,7 +54,7 @@ Length 3 s, loop. Keys at 0, 1.5, 3: `UpperTorso` pitches back 1.5 degrees at 1.
 
 ## Walk and run cycles
 
-Prefer generation or the Animation Editor for full cycles, then match playback speed to movement speed (or drive a Blend1D graph by speed). Per step: contact (heel down, hips mid), down (hips lowest, knee bent), passing (support leg straight, hips rising), up (push-off, hips highest). Arms swing opposite the legs and trail the shoulders by 1-2 frames.
+Start from `Walk.json` and `Run.json`: the stance keys use `linear` easing at exactly the movement speed, so the planted foot does not slide. For another speed, change `speed`, the stance distance (speed x cycle length x stance share), and the cycle length together. Then match playback speed to movement speed (or drive a Blend1D graph by speed). Per step: contact (heel down, hips mid), down (hips lowest, knee bent), passing (support leg straight, hips rising), up (push-off, hips highest). Arms swing opposite the legs and trail the shoulders by 1-2 frames.
 
 ## Combo attacks
 

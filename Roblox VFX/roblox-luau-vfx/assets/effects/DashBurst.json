@@ -1,0 +1,17 @@
+{
+ "name": "DashBurst",
+ "eye": [9, 4, 6],
+ "duration": 0.95,
+ "lookAt": [0, 2.5, 0],
+ "emitters": {
+  "Ring": {"texture": "ring", "lifetime": [0.28, 0.28], "size": [[0, 0.96], [0.35, 5.76], [1, 8]], "transparency": [[0, 0.05], [0.5, 0.45], [1, 1]], "color": [[0, "#ffffff"], [1, "#cfe6ff"]], "speed": [0.02, 0.02], "velocity": "Perpendicular", "brightness": 2.2, "zOffset": 1, "aim": [0, 0, -1], "at": [0, 2.6, 0.5]},
+  "Lines": {"texture": "glow", "lifetime": [0.14, 0.26], "size": [[0, 0.6], [1, 0.2]], "transparency": [[0, 0.4], [0.3, 0.1], [1, 1]], "color": [[0, "#ffffff"], [1, "#a8d0ff"]], "speed": [26, 48], "aim": [0, 0, 1], "spread": [14, 14], "velocity": "Parallel", "squash": -3.2, "brightness": 3, "zOffset": 1, "at": [0, 2.6, 0]},
+  "Dust": {"texture": "smoke", "lifetime": [0.45, 0.8], "size": [[0, 1.2], [0.4, 2.8], [1, 4]], "transparency": [[0, 1], [0.12, 0.35], [0.5, 0.6], [1, 1]], "color": [[0, "#cfc6ba"], [1, "#8a8078"]], "speed": [8, 17], "spread": [38, 14], "drag": 3, "emission": 0, "influence": 0.6, "rotation": [0, 360], "rotSpeed": [-40, 40], "zOffset": -1, "churn": 0.8, "aim": [0, 0.35, 1], "at": [0, 0.5, 0]}
+ },
+ "steps": [
+  {"at": 0, "action": "emit", "target": "Ring", "count": 1},
+  {"at": 0, "action": "emit", "target": "Lines", "count": 14},
+  {"at": 0.02, "action": "emit", "target": "Dust", "count": 9},
+  {"at": 0.07, "action": "emit", "target": "Dust", "count": 4}
+ ]
+}

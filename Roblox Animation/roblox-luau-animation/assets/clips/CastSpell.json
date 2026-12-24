@@ -1,0 +1,16 @@
+{
+ "name": "CastSpell",
+ "length": 1.0,
+ "loop": false,
+ "priority": "Action",
+ "lag": {"RightLowerArm": 0.03, "RightHand": 0.05, "LeftLowerArm": 0.03, "Head": 0.03},
+ "markers": [{"t": 0.12, "name": "Charge"}, {"t": 0.56, "name": "Release"}],
+ "keys": [
+  {"t": 0, "ease": "inout", "pose": {"LowerTorso": [0, 0, 0, 0, -0.08, 0], "UpperTorso": [-2, 0, 0], "Head": [0, 0, 0], "RightUpperArm": [6, 0, 8], "RightLowerArm": [16, 0, 0], "LeftUpperArm": [6, 0, -8], "LeftLowerArm": [16, 0, 0]}, "feet": {"R": {"x": 0.5, "y": 0, "z": 0.1, "pitch": 0, "yaw": -10, "knee": 0}, "L": {"x": -0.5, "y": 0, "z": -0.1, "pitch": 0, "yaw": 10, "knee": 0}}},
+  {"t": 0.4, "ease": "spline", "pose": {"LowerTorso": [4, -30, 0, 0.1, -0.42, 0.24], "UpperTorso": [10, -28, -3], "Head": [-2, 52, 0], "RightUpperArm": [28, 0, 34], "RightLowerArm": [104, 0, 0], "RightHand": [30, 0, 0], "LeftUpperArm": [74, -10, -4], "LeftLowerArm": [36, 0, 0]}, "feet": {"R": {"x": 0.6, "y": 0, "z": 0.75, "pitch": 0, "yaw": -34, "knee": 0}, "L": {"x": -0.45, "y": 0, "z": -0.4, "pitch": 0, "yaw": 8, "knee": 0}}},
+  {"t": 0.49, "ease": "in", "pose": {"LowerTorso": [5, -32, 0, 0.1, -0.46, 0.26], "UpperTorso": [12, -31, -3], "RightUpperArm": [24, 0, 36], "RightLowerArm": [112, 0, 0], "RightHand": [36, 0, 0]}, "feet": {"R": {"x": 0.6, "y": 0, "z": 0.75, "pitch": 0, "yaw": -34, "knee": 0}, "L": {"x": -0.45, "y": 0.1, "z": -0.55, "pitch": 8, "yaw": 8, "knee": 0}}},
+  {"t": 0.57, "ease": "out", "pose": {"LowerTorso": [-8, 20, 0, -0.04, -0.6, -0.34], "UpperTorso": [-16, 30, 2], "Head": [12, -46, 0], "RightUpperArm": [92, 8, -4], "RightLowerArm": [6, 0, 0], "RightHand": [62, 0, 0], "LeftUpperArm": [-14, 0, -30], "LeftLowerArm": [40, 0, 0]}, "feet": {"R": {"x": 0.6, "y": 0, "z": 0.75, "pitch": -30, "yaw": -20, "knee": 0}, "L": {"x": -0.5, "y": 0, "z": -1.05, "pitch": 0, "yaw": 8, "knee": 0}}},
+  {"t": 0.72, "ease": "inout", "pose": {"LowerTorso": [-7, 22, 0, -0.04, -0.58, -0.32], "UpperTorso": [-14, 33, 2], "Head": [11, -50, 0], "RightUpperArm": [96, 10, -4], "RightLowerArm": [10, 0, 0], "RightHand": [58, 0, 0], "LeftUpperArm": [-18, 0, -30]}, "feet": {"R": {"x": 0.6, "y": 0, "z": 0.75, "pitch": -30, "yaw": -20, "knee": 0}, "L": {"x": -0.5, "y": 0, "z": -1.05, "pitch": 0, "yaw": 8, "knee": 0}}},
+  {"t": 1.0, "pose": {"LowerTorso": [0, 0, 0, 0, -0.08, 0], "UpperTorso": [-2, 0, 0], "Head": [0, 0, 0], "RightUpperArm": [6, 0, 8], "RightLowerArm": [16, 0, 0], "LeftUpperArm": [6, 0, -8], "LeftLowerArm": [16, 0, 0]}, "feet": {"R": {"x": 0.5, "y": 0, "z": 0.1, "pitch": 0, "yaw": -10, "knee": 0}, "L": {"x": -0.5, "y": 0, "z": -0.1, "pitch": 0, "yaw": 10, "knee": 0}}}
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "name": "SwordIdle",
+ "length": 2.4,
+ "loop": true,
+ "priority": "Idle",
+ "prop": {"part": "RightHand", "size": [0.25, 0.35, 3.6], "offset": [0, 0, -1.9]},
+ "lag": {"RightLowerArm": 0.1, "RightHand": 0.16, "LeftLowerArm": 0.12, "Head": 0.08},
+ "keys": [
+  {"t": 0, "pose": {"LowerTorso": [-4, -22, 0, 0, -0.38, 0], "UpperTorso": [-8, -10, 0], "Head": [4, 30, 0], "RightUpperArm": [38, 0, 16], "RightLowerArm": [62, 0, 0], "RightHand": [-8, 0, 0], "LeftUpperArm": [42, 0, -14], "LeftLowerArm": [72, 0, 0]}, "feet": {"R": {"x": 0.6, "y": 0, "z": 0.75, "pitch": 0, "yaw": -35, "knee": 0}, "L": {"x": -0.45, "y": 0, "z": -0.6, "pitch": 0, "yaw": 8, "knee": 0}}},
+  {"t": 1.2, "pose": {"LowerTorso": [-4, -22, 0, 0.03, -0.46, 0], "UpperTorso": [-5, -11, 1], "Head": [4, 30, 0], "RightUpperArm": [36, 0, 19], "RightLowerArm": [66, 0, 0], "RightHand": [-8, 0, 0], "LeftUpperArm": [40, 0, -17], "LeftLowerArm": [72, 0, 0]}}
+ ]
+}

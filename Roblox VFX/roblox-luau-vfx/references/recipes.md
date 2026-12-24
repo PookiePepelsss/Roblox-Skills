@@ -1,6 +1,6 @@
 # Recipes
 
-Each recipe lists layers and timing; build the template from them, then write the timeline. Values are starting points.
+`assets/Effects.luau` already implements hit spark, slash arc, ground slam, explosion, charge-up, beam, heal, and dash; start there. Each recipe below lists layers and timing; build the template from them, then write the timeline. Values are starting points.
 
 ## Heavy slash impact (full example)
 

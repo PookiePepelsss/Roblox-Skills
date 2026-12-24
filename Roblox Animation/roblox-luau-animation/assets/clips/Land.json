@@ -1,0 +1,13 @@
+{
+ "name": "Land",
+ "length": 0.46,
+ "loop": false,
+ "priority": "Movement",
+ "lag": {"Head": 0.02, "RightLowerArm": 0.04, "LeftLowerArm": 0.04},
+ "markers": [{"t": 0.02, "name": "Land"}],
+ "keys": [
+  {"t": 0, "ease": "out", "pose": {"LowerTorso": [-4, 0, 0, 0, -0.15, 0], "UpperTorso": [-6, 0, 0], "Head": [6, 0, 0], "RightUpperArm": [64, 0, 46], "RightLowerArm": [30, 0, 0], "LeftUpperArm": [58, 0, -48], "LeftLowerArm": [30, 0, 0]}, "feet": {"R": {"x": 0.6, "y": 0, "z": 0.1, "pitch": 0, "yaw": -12, "knee": 0}, "L": {"x": -0.6, "y": 0, "z": -0.15, "pitch": 0, "yaw": 12, "knee": 0}}},
+  {"t": 0.1, "ease": "inout", "pose": {"LowerTorso": [-14, 0, 0, 0, -0.98, 0.12], "UpperTorso": [-34, 0, 0], "Head": [30, 0, 0], "RightUpperArm": [-16, 0, 30], "RightLowerArm": [36, 0, 0], "LeftUpperArm": [-10, 0, -30], "LeftLowerArm": [36, 0, 0]}, "feet": {"R": {"x": 0.6, "y": 0, "z": 0.1, "pitch": 0, "yaw": -12, "knee": 0}, "L": {"x": -0.6, "y": 0, "z": -0.15, "pitch": 0, "yaw": 12, "knee": 0}}},
+  {"t": 0.46, "pose": {"LowerTorso": [0, 0, 0, 0, -0.08, 0], "UpperTorso": [-2, 0, 0], "Head": [0, 0, 0], "RightUpperArm": [6, 0, 8], "RightLowerArm": [16, 0, 0], "LeftUpperArm": [6, 0, -8], "LeftLowerArm": [16, 0, 0]}, "feet": {"R": {"x": 0.6, "y": 0, "z": 0.1, "pitch": 0, "yaw": -12, "knee": 0}, "L": {"x": -0.6, "y": 0, "z": -0.15, "pitch": 0, "yaw": 12, "knee": 0}}}
+ ]
+}

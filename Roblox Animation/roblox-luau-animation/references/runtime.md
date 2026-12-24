@@ -11,6 +11,16 @@
 
 `Core < Idle < Movement < Action < Action2 < Action3 < Action4`. Higher priority overrides lower on the joints it animates. Idles at Idle, locomotion at Movement, attacks and emotes at Action or above, layered upper-body actions at Action2+ so they override locomotion on the arms only. Set priority in the clip; override at runtime with `track.Priority` only when needed.
 
+## Impact feel
+
+- **Hit stop:** on a confirmed or predicted hit, freeze the attacker's clip and the victim's reaction for 0.04-0.06 s (light) or 0.08-0.12 s (heavy) with `AnimationPlayer.hitStop`. Cosmetic and client-side only.
+- Fire the effect, sound, and camera shake on the same marker as the hit stop, on the same frame.
+- Cancel windows: let movement or the next attack cut the recovery (roughly the last 30-40%) with a 0.08-0.12 s fade. Long uncancellable recoveries feel sluggish however good the pose.
+
+## Locomotion speed
+
+`AnimationPlayer.matchSpeed("Run", speed, 16)` each time speed changes. Outside about 0.7x to 1.4x of the authored speed, blend to another clip instead of stretching this one.
+
 ## Markers and events
 
 - Add `KeyframeMarker`s at meaningful keys (Hit, FootstepL, FootstepR, Release) and listen with `track:GetMarkerReachedSignal(name)`.

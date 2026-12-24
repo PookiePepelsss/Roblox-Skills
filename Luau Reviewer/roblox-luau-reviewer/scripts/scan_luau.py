@@ -134,6 +134,12 @@ def scan(path: Path):
         add(first(r"GetDataStore"), "DUP-03", "High", "DataStore code with no BindToClose save")
     if uses_ds and not re.search(r"JobId|ProfileStore|ProfileService|\block\b", joined, re.I):
         add(first(r"GetDataStore"), "DUP-04", "High", "DataStore code with no session-lock hint (JobId/lock/ProfileStore)")
+    if uses_ds and "UpdateAsync" in joined and re.search(r"[jJ]obId\s*[~=]=|[~=]=\s*(?:game\.)?[jJ]obId", joined) and "GenerateGUID" not in joined:
+        add(first(r"[jJ]obId\s*[~=]=|[~=]=\s*(?:game\.)?[jJ]obId"), "DUP-11", "High", "session lock compared by JobId only: a same-server rejoin passes it and can load pre-save data")
+    for i, c in enumerate(code, 1):
+        if re.search(r"function\s+[\w.:]*[aA]ccept\w*\s*\(", c) and re.search(r"(?i)trade", joined) and not re.search(r"(?i)revision|version|offerId|hash", joined):
+            add(i, "DUP-12", "High", "trade accept with no offer revision: the offer can be swapped just before the click arrives")
+            break
     if "ProcessReceipt" in joined and "PurchaseId" not in joined:
         add(first(r"ProcessReceipt"), "DUP-05", "Critical", "ProcessReceipt never records PurchaseId: purchases can be granted twice")
     if uses_ds and re.search(r"Backpack|:GetChildren\s*\(", joined) and re.search(r"Backpack", joined):
