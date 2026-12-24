@@ -37,11 +37,12 @@ end
 local function retryGroup(request: Request)
 	const maxAttempts = 4
 	if request.attempts >= maxAttempts then
+		local handler = onGiveUp
 		for _, player in request.players do
 			if pending[player] == request then
 				pending[player] = nil
-				if onGiveUp then
-					onGiveUp(player, "teleport call failed")
+				if handler then
+					handler(player, "teleport call failed")
 				end
 			end
 		end

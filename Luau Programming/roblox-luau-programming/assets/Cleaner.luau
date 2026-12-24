@@ -22,7 +22,7 @@ local function dispose(item: any)
 			task.cancel(item)
 		end
 	elseif kind == "function" then
-		item()
+		(item :: () -> ())()
 	elseif kind == "table" and type(item.clean) == "function" then
 		item.clean()
 	else

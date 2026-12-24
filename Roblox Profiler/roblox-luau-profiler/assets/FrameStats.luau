@@ -52,7 +52,7 @@ end
 -- for the before and the after run.
 function FrameStats.record(seconds: number): Summary
 	local RunService = game:GetService("RunService")
-	local frames: { number } = table.create(math.ceil(seconds * 60))
+	local frames = table.create(math.ceil(seconds * 60)) :: { number }
 	local connection = RunService.Heartbeat:Connect(function(deltaTime: number)
 		frames[#frames + 1] = deltaTime
 	end)

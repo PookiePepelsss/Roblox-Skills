@@ -12,7 +12,7 @@ local Net = require(script.Parent.Net)
 type Values = { [string]: any }
 -- `removed` lists deleted keys: a nil value simply disappears from a table on the wire.
 type Payload = { full: boolean?, set: Values?, removed: { string }? }
-type Pending = { set: Values, removed: { [string]: boolean } }
+type Pending = { set: Values, removed: { [string]: true? } }
 
 export type Server = {
 	set: (player: Player, key: string, value: any) -> (), -- one player's own state; nil removes it
@@ -47,7 +47,11 @@ function Replicator.server(deltaName: string, readyName: string): Server
 			pending[player] = changes
 		end
 		changes.set[key] = value
-		changes.removed[key] = if value == nil then true else nil
+		if value == nil then
+			changes.removed[key] = true
+		else
+			changes.removed[key] = nil
+		end
 	end
 
 	local function set(player: Player, key: string, value: any)
@@ -118,7 +122,7 @@ end
 
 function Replicator.client(deltaName: string, readyName: string): Client
 	local values: Values = {}
-	local observers: { [string]: { [(any) -> ()]: boolean } } = {}
+	local observers: { [string]: { [(any) -> ()]: true? } } = {}
 
 	local function notify(key: string)
 		for handler in observers[key] or {} do

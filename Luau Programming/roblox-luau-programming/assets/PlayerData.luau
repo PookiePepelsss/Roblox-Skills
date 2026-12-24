@@ -33,10 +33,12 @@ type Session = {
 }
 
 local store = SessionStore.new({
-	store = DataStoreService:GetDataStore("PlayerData_v1"),
+	store = DataStoreService:GetDataStore("PlayerData_v1") :: any,
 	lockSeconds = 300,
 	attempts = 5,
-	now = os.time,
+	now = function(): number
+		return os.time()
+	end,
 	wait = function(seconds: number)
 		task.wait(seconds)
 	end,
@@ -221,7 +223,7 @@ local function onPlayerAdded(player: Player)
 		reject(player, session, "Your data could not be read. Please contact support.")
 		return
 	end
-	reconcile(data, newTemplate())
+	reconcile(data, newTemplate() :: any)
 	if not isValid(data) then
 		reject(player, session, "Your data could not be read. Please contact support.")
 		return
