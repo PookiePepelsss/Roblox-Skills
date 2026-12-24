@@ -34,6 +34,7 @@ local function writer(initialBytes: number?): Writer
 	local data = buffer.create(initialBytes or 64)
 	local cursor = 0
 
+	-- Call before touching `data`: growing replaces the buffer.
 	local function reserve(bytes: number): number
 		local needed = cursor + bytes
 		local size = buffer.len(data)
@@ -48,10 +49,12 @@ local function writer(initialBytes: number?): Writer
 	end
 
 	local function u8(value: number)
-		buffer.writeu8(data, reserve(1), value)
+		local offset = reserve(1)
+		buffer.writeu8(data, offset, value)
 	end
 	local function u16(value: number)
-		buffer.writeu16(data, reserve(2), value)
+		local offset = reserve(2)
+		buffer.writeu16(data, offset, value)
 	end
 	local function varint(value: number)
 		assert(value >= 0 and value % 1 == 0 and value < 2 ^ 53, "varint needs a whole number from 0")
@@ -66,10 +69,12 @@ local function writer(initialBytes: number?): Writer
 		u8 = u8,
 		u16 = u16,
 		u32 = function(value: number)
-			buffer.writeu32(data, reserve(4), value)
+			local offset = reserve(4)
+			buffer.writeu32(data, offset, value)
 		end,
 		f32 = function(value: number)
-			buffer.writef32(data, reserve(4), value)
+			local offset = reserve(4)
+			buffer.writef32(data, offset, value)
 		end,
 		varint = varint,
 		quantized = function(value: number, min: number, max: number)
@@ -91,7 +96,8 @@ local function writer(initialBytes: number?): Writer
 		end,
 		text = function(value: string)
 			varint(#value)
-			buffer.writestring(data, reserve(#value), value)
+			local offset = reserve(#value)
+			buffer.writestring(data, offset, value)
 		end,
 		finish = function(): buffer
 			local result = buffer.create(cursor)

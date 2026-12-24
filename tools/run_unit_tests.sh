@@ -14,6 +14,8 @@ while IFS= read -r -d '' spec; do
   cp "$harness/TestKit.luau" "$harness/MockDataStore.luau" "$work/"
   cp "$skill_dir"/assets/*.luau "$work/"
   sed -i -E 's/require\(script\.Parent\.(\w+)\)/require(".\/\1")/' "$work"/*.luau
+  # The CLI has no warn(); adding it on the first code line keeps line numbers close.
+  sed -i '1a local warn = warn or print' "$work"/*.luau
   cp "$spec" "$work/"
   echo "== $spec"
   if ! (cd "$work" && luau "$(basename "$spec")"); then
