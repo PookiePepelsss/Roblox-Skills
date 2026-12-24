@@ -158,18 +158,19 @@ local function read(model: Model): ({ [string]: Joint }, { Attached }, { [string
 	local attached: { Attached } = {}
 	for _, item in model:GetDescendants() do
 		if item:IsA("BasePart") and item.Parent ~= model then
-			local nearest: string = "Head"
-			local weld = item:FindFirstChildWhichIsA("Weld")
-			if weld and weld.Part0 and weld.Part1 then
-				local other = if weld.Part0 == item then weld.Part1 else weld.Part0
-				nearest = other.Name
-				local offset = if weld.Part0 == item then weld.C1 * weld.C0:Inverse() else weld.C0 * weld.C1:Inverse()
-				attached[#attached + 1] = { part = item, to = nearest, offset = offset }
+			local to = item:GetAttribute("CarriedBy")
+			local offset = item:GetAttribute("CarriedAt")
+			if typeof(to) == "string" and typeof(offset) == "CFrame" then
+				attached[#attached + 1] = { part = item, to = to, offset = offset }
 			else
-				local to = item:GetAttribute("CarriedBy")
-				local offset = item:GetAttribute("CarriedAt")
-				if typeof(to) == "string" and typeof(offset) == "CFrame" then
-					attached[#attached + 1] = { part = item, to = to, offset = offset }
+				-- Accessories line up by an attachment of the same name; their weld may not exist yet.
+				local own = item:FindFirstChildOfClass("Attachment")
+				for name, part in parts do
+					local match = if own then part:FindFirstChild(own.Name) else nil
+					if own and match and match:IsA("Attachment") then
+						attached[#attached + 1] = { part = item, to = name, offset = match.CFrame * own.CFrame:Inverse() }
+						break
+					end
 				end
 			end
 		end
