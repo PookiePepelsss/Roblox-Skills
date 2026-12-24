@@ -30,6 +30,7 @@ end
 
 local function new(rigs: { [string]: SceneRig.Rig }, data: ScenePlayer.SceneData, sword: { hand: Model, sheath: Model }): ScenePlayer.Stage
 	local set = workspace:WaitForChild("LastLight")
+	set:WaitForChild("Sky"):WaitForChild("Paint"):WaitForChild("Sun")
 	local folder = Instance.new("Folder")
 	folder.Name = "LastLightEffects"
 	folder.Parent = workspace

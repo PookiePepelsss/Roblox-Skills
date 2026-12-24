@@ -110,8 +110,9 @@ local function build()
 	if old then
 		old:Destroy()
 	end
-	local root = Instance.new("Folder")
+	local root = Instance.new("Model")
 	root.Name = "LastLight"
+	root.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- the far sky must always be there
 	local random = Random.new(7)
 	local stone = Color3.fromRGB(58, 52, 60)
 
