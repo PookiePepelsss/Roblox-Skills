@@ -40,6 +40,13 @@ def main(lsp: str, definitions: str) -> int:
             path.write_text(match.group(1))
             line = text[: match.start()].count("\n") + 2
             origins[name] = (document.relative_to(ROOT), line)
+    # A planted misuse of a real asset: if this goes unreported, the check is not working.
+    canary = "Doc0"
+    origins[canary] = (Path("canary"), 1)
+    (server / f"{canary}.luau").write_text(
+        '--!strict\nlocal Cooldowns = require(script.Parent.Cooldowns)\n'
+        'local wrong: string = Cooldowns.new({ Dash = { seconds = 1 } }).tryUse("p", "Dash")\nreturn wrong\n'
+    )
     shared_nodes = [module(p) for p in sorted(shared.glob("*.luau"))]
     tree = {
         "name": "Game",
@@ -65,17 +72,23 @@ def main(lsp: str, definitions: str) -> int:
         capture_output=True,
         text=True,
     )
-    problems = []
+    problems, caught = [], False
     for line in (result.stdout + result.stderr).splitlines():
         found = re.search(r"(Doc\d+)\.luau[(:](\d+)[,:]\d+\)?.*?:\s*(.*)", line)
         if not found or found.group(1) not in origins:
             continue
-        if re.search(r"Unknown require|unsupported path", line):
+        if re.search(r"Unknown require|unsupported path|LocalUnused|FunctionUnused|ImportUnused", line):
+            continue  # snippets define things for the reader to use
+        if found.group(1) == canary:
+            caught = True
             continue
         document, start = origins[found.group(1)]
         problems.append(f"{document}:{start + int(found.group(2)) - 1}  {found.group(3)}")
     shutil.rmtree(WORK)
-    print(f"type-checked {len(origins)} documentation examples, {len(problems)} problems")
+    if not caught:
+        print("the planted type error was not caught: asset types are not resolving")
+        return 1
+    print(f"type-checked {len(origins) - 1} documentation examples, {len(problems)} problems")
     print("\n".join(problems))
     return 1 if problems else 0
 
