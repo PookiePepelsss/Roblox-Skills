@@ -96,6 +96,10 @@ local Net = require(script.Parent.Net)
 local VfxBuilder = require(script.Parent.VfxBuilder)
 local VfxTimeline = require(script.Parent.VfxTimeline)
 
+local function remote(name: string): RemoteEvent
+	return Net.remote(name) :: RemoteEvent -- none of the combat remotes are unreliable
+end
+
 local clipIds: { [string]: Animation | string } = {}
 
 local specs: { [string]: VfxTimeline.Spec } = {}
@@ -144,12 +148,12 @@ local combat = CombatClient.new(Moves.moves, Moves.openers, {
 	shake = CameraShake.add,
 })
 
-Net.remote("CombatSwing").OnClientEvent:Connect(function(attacker: Model?, move: string, castTime: number)
+remote("CombatSwing").OnClientEvent:Connect(function(attacker: Model?, move: string, castTime: number)
 	if attacker then -- nil when that character is not streamed in
 		combat.onSwing(attacker, move, castTime)
 	end
 end)
-Net.remote("CombatLanded").OnClientEvent:Connect(function(attacker: Model?, victim: Model?, move: string, outcome: Fighter.Outcome, position: Vector3)
+remote("CombatLanded").OnClientEvent:Connect(function(attacker: Model?, victim: Model?, move: string, outcome: Fighter.Outcome, position: Vector3)
 	if attacker and victim then
 		combat.onLanded(attacker, victim, move, outcome, position)
 	end
@@ -157,12 +161,12 @@ end)
 
 local function press(input: string)
 	combat.press(input) -- plays at once if allowed; the server decides for itself either way
-	Net.remote("CombatPress"):FireServer(input)
+	remote("CombatPress"):FireServer(input)
 end
 
 local function block(held: boolean)
 	combat.setBlocking(held)
-	Net.remote("CombatBlock"):FireServer(held)
+	remote("CombatBlock"):FireServer(held)
 end
 
 return table.freeze({ press = press, block = block })
