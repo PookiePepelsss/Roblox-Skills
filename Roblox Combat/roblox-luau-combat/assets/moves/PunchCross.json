@@ -13,6 +13,6 @@
   "lunge": {"from": 0.13, "to": 0.21, "distance": 1},
   "effects": [],
   "hit": {"effect": "HitSpark", "reaction": "HitFront", "shake": 0.18},
-  "next": {"Light": "Uppercut", "Heavy": "Kick"},
+  "next": {"Light": "Uppercut", "Heavy": "SpinKick"},
   "target": 3.8
 }

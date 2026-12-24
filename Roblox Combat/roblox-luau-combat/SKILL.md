@@ -1,6 +1,6 @@
 ---
 name: roblox-luau-combat
-description: Build Roblox combat that feels good and is fair - melee combos, sword and fist movesets, hit detection, blocking, parries, guard break, stun, knockback, hit stop, and input buffering. Each move is one JSON file joining its animation, effects, hitbox, damage, and hit reaction; a tool renders the whole hit as a video without Studio, measures frame data, and finds infinite stunlocks and hitboxes that reach past the weapon. Ships 8 ready sword and unarmed moves and server-authoritative Luau modules with client prediction. Use whenever the user wants a combat system, M1 combo, battlegrounds or anime fighting moves, sword fighting, a new attack or finisher, blocking or parrying, or says combat feels weak, laggy, unfair, spammy, or that hits do not connect. Single clips alone go to roblox-luau-animation, effects alone to roblox-luau-vfx.
+description: Build Roblox combat that feels good and is fair - melee combos, sword and fist movesets, hit detection, blocking, parries, guard break, stun, knockback, hit stop, and input buffering. Each move is one JSON file joining its animation, effects, hitbox, damage, and hit reaction; a tool renders the whole hit as a video without Studio, measures frame data, and finds infinite stunlocks and hitboxes that reach past the weapon. Ships 9 ready sword and unarmed moves and server-authoritative Luau modules with client prediction. Use whenever the user wants a combat system, M1 combo, battlegrounds or anime fighting moves, sword fighting, a new attack or finisher, blocking or parrying, or says combat feels weak, laggy, unfair, spammy, or that hits do not connect. Single clips alone go to roblox-luau-animation, effects alone to roblox-luau-vfx.
 ---
 
 # Roblox Luau Combat
@@ -49,12 +49,13 @@ Needs `pip install numpy opencv-python-headless`. Without a shell, edit copies o
 
 | Sword | Role | Unarmed | Role |
 |---|---|---|---|
-| `SwordSlash1` (Light) | Opener, sweeps right to left | `PunchJab` (Light) | Fastest opener |
+| `SwordSlash1` (Light) | Two-handed opener, right to left | `PunchJab` (Light) | Fastest opener |
 | `SwordSlash2` | Rising return cut | `PunchCross` | Second hit |
 | `SpinSlash` | Light ender, launches, hits all around | `Uppercut` | Light ender, launches |
-| `SwordSlam` (Heavy) | Slow, big guard damage | `Kick` | Heavy ender, pushes away |
+| `SwordSlam` (Heavy) | Slow, big guard damage | `Kick` | Roundhouse after the jab, pushes away |
+| | | `SpinKick` | Heavy ender after the cross, launches |
 
-Both sets press `Light` to open, so export each weapon to its own module: `export SwordMoves.luau assets/moves/S*.json`, `export FistMoves.luau assets/moves/{Punch,Upper,Kick}*.json`. The tool refuses two openers on one button.
+Both sets press `Light` to open, so export each weapon to its own module: `export SwordMoves.luau assets/moves/{Sword*,SpinSlash}.json`, `export FistMoves.luau assets/moves/{Punch*,Uppercut,Kick,SpinKick}.json`. The tool refuses two openers on one button.
 
 ## References
 

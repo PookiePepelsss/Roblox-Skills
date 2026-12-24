@@ -1,8 +1,8 @@
 {
   "name": "SpinSlash",
   "clip": "SpinSlash",
-  "active": [0.32, 0.56],
-  "cancel": 0.8,
+  "active": [0.38, 0.5],
+  "cancel": 0.76,
   "hitbox": {"size": [10, 5, 9.5], "offset": [0, 0, -0.8]},
   "damage": 14,
   "stun": 0.7,
@@ -10,8 +10,8 @@
   "hitStop": 0.08,
   "blockStun": 0.2,
   "guardDamage": 22,
-  "lunge": {"from": 0.26, "to": 0.5, "distance": 2.5},
-  "effects": [{"at": 0.29, "name": "SpinArc"}],
+  "lunge": {"from": 0.1, "to": 0.46, "distance": 3},
+  "effects": [{"at": 0.32, "name": "SpinArc"}],
   "hit": {"effect": "HitSpark", "reaction": "HitLaunch", "shake": 0.35},
   "next": {},
   "target": 6

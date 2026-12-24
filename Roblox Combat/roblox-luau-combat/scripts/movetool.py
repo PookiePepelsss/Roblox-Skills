@@ -220,6 +220,32 @@ def check_chains(moves, library):
 # ---------------------------------------------------------------- picture
 
 
+class Blend:
+    """One clip fading into the next, as AnimationTracks do."""
+
+    def __init__(self, before, before_time, after, weight):
+        self.before, self.before_time, self.after, self.weight = before, before_time, after, weight
+        self.data, self.rig, self.length = after.data, after.rig, after.length
+
+    def pose(self, t):
+        a, b, w = self.before.pose(self.before_time), self.after.pose(t), self.weight
+        rest = (np.eye(3), np.zeros(3))
+        out = {}
+        for name in {**a, **b}:
+            (turn_a, shift_a), (turn_b, shift_b) = a.get(name, rest), b.get(name, rest)
+            u, _, v = np.linalg.svd(turn_a * (1 - w) + turn_b * w)
+            out[name] = (u @ v, np.asarray(shift_a) * (1 - w) + np.asarray(shift_b) * w)
+        return out
+
+    def world(self, t):
+        import animtool
+
+        return animtool.Clip.world(self, t)
+
+
+FADE = 0.09  # seconds; the same fade CombatClient's examples use
+
+
 class Scene:
     """Plays moves in order on an attacker and a victim and draws any moment of it."""
 
@@ -289,6 +315,14 @@ class Scene:
 
         faces = []
         attacker_time = min(max(local, 0), clip.length)
+        index = self.segments.index(segment)
+        ready = self.library.clip("SwordIdle" if clip.data.get("prop") else "Block")
+        if local < FADE:
+            before = self.segments[index - 1]["move"] if index else None
+            earlier = self.library.clip(before["clip"]) if before else ready
+            clip = Blend(earlier, before["cancel"] if before else 0, clip, max(local, 0) / FADE)
+        elif local > clip.length - 0.12 and index == len(self.segments) - 1:
+            clip = Blend(clip, attacker_time, ready, min(1, (local - clip.length + 0.12) / 0.2))
         self.collect(faces, camera, clip_parts(clip, clip.world(attacker_time)), np.eye(3), np.array([0, 0, attacker_z]), None, 0)
         turn = np.diag([-1.0, 1.0, -1.0])  # the victim faces the attacker
         self.collect(faces, camera, clip_parts(victim_clip, victim_clip.world(victim_time)), turn, np.array([0, 0, victim_z]), (0.78, 0.33, 0.33), flash)

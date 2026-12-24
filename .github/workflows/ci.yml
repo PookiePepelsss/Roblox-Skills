@@ -52,7 +52,7 @@ jobs:
           sed 's/"stun": 0.75/"stun": 3/' "$moves/SwordSlam.json" > "$RUNNER_TEMP/SwordSlam.json"
           ! python3 "$combat/scripts/movetool.py" check "$RUNNER_TEMP/SwordSlam.json" || exit 1
           python3 "$combat/scripts/movetool.py" preview "$moves/SwordSlash1.json" "$RUNNER_TEMP/combo.png" "$moves/SwordSlash2.json" --frames 4
-          python3 "$combat/scripts/movetool.py" export "$RUNNER_TEMP/Moves.luau" "$moves"/S*.json
+          python3 "$combat/scripts/movetool.py" export "$RUNNER_TEMP/Moves.luau" "$moves"/Sword*.json "$moves/SpinSlash.json"
           diff "$RUNNER_TEMP/Moves.luau" "$combat/assets/Moves.luau"
           diff "$combat/assets/Hitbox.luau" "Luau Programming/roblox-luau-programming/assets/Hitbox.luau"
 

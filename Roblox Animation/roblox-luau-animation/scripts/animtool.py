@@ -26,12 +26,15 @@ feet: world targets relative to the ground under the root (x right, y height, z 
   forward is negative). Legs are solved by IK every baked frame, so planted feet stay planted.
   A foot that moves between two ground keys lifts on its own; ease "linear" keeps it down
   (ground contact in a walk or run). A foot never mentioned stays at rest. "feet": false on the clip keys legs by hand instead.
+tracks: baked rows per joint, written by mocap.py from motion capture; "pose" keys then layer on top.
+"step": how far and when the game should move the character while the clip plays.
 Clip flags: "locomotion" (feet meant to travel), "travel"/"airborne" (skip ground checks),
   "spin" (the body turns past 90 degrees), "prop" {"part", "size", "offset"} for a held weapon.
 ease (how a key eases toward the next): spline (flows through, default), in, out, inout,
   linear, hold.
 """
 import argparse
+import bisect
 import json
 import os
 import subprocess
@@ -165,6 +168,36 @@ class Channel:
         return a + (b - a) * ease(kind, u)
 
 
+class Track:
+    """Baked rows [t, rx, ry, rz(, px, py, pz)] in degrees and studs, as mocap.py writes them."""
+
+    def __init__(self, rows):
+        self.times = [row[0] for row in rows]
+        self.turns = [euler(*row[1:4]) for row in rows]
+        self.shifts = [np.array(row[4:7] if len(row) > 4 else [0, 0, 0], float) for row in rows]
+
+    def at(self, t):
+        i = bisect.bisect_right(self.times, t)
+        if i == 0 or i == len(self.times):
+            k = 0 if i == 0 else -1
+            return self.turns[k], self.shifts[k]
+        u = (t - self.times[i - 1]) / (self.times[i] - self.times[i - 1])
+        a, b = self.turns[i - 1], self.turns[i]
+        return a @ part_turn(a.T @ b, u), self.shifts[i - 1] * (1 - u) + self.shifts[i] * u
+
+
+def part_turn(m, u):
+    """The rotation that goes `u` of the way through m, the way Roblox eases linearly."""
+    angle = math.acos(max(-1, min(1, (np.trace(m) - 1) / 2)))
+    axis = np.array([m[2, 1] - m[1, 2], m[0, 2] - m[2, 0], m[1, 0] - m[0, 1]])
+    norm = np.linalg.norm(axis)
+    if norm < 1e-9:
+        return np.eye(3)
+    x, y, z = axis / norm
+    k = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]])
+    return np.eye(3) + math.sin(angle * u) * k + (1 - math.cos(angle * u)) * k @ k
+
+
 class Clip:
     def __init__(self, data):
         self.data = data
@@ -172,7 +205,10 @@ class Clip:
         self.rig_name = data.get("rig", "R15")
         self.rig = RIGS[self.rig_name]
         self.use_feet = self.rig_name == "R15" and data.get("feet", True) is not False
-        keys = sorted(data["keys"], key=lambda k: k["t"])
+        self.tracks = {name: Track(rows) for name, rows in data.get("tracks", {}).items()}
+        if self.tracks:
+            self.use_feet = False
+        keys = sorted(data.get("keys", []), key=lambda k: k["t"])
         lag = data.get("lag", {})
         joints = {name for key in keys for name in key.get("pose", {})}
         unknown = joints - set(self.rig)
@@ -201,10 +237,11 @@ class Clip:
 
     def pose(self, t):
         """joint -> (rotation, offset) at time t, legs solved from foot targets."""
-        out = {}
+        out = {name: track.at(t) for name, track in self.tracks.items()}
         for name, channel in self.joints.items():
             v = channel.at(t)
-            out[name] = (euler(*v[:3]), v[3:])
+            under = out.get(name, (np.eye(3), np.zeros(3)))
+            out[name] = (under[0] @ euler(*v[:3]), under[1] + v[3:])
         self.unreached = 0.0
         for side, channel in self.feet.items():
             foot = channel.at(t).copy()
@@ -324,6 +361,11 @@ class R6Clip:
             rotation = torso @ out[side + " Leg"][0]
             position = np.array([0, 3.0, 0]) + torso @ np.array(a, float) - rotation @ np.array(b, float)
             lift = max(lift, wanted - lowest(rotation, position, size))
+        for name in ("Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"):  # rolls and falls
+            _, a, b, size = self.rig[name]
+            rotation = torso @ out[name][0]
+            position = np.array([0, 3.0 + lift, 0]) + torso @ np.array(a, float) - rotation @ np.array(b, float)
+            lift += max(0, -0.02 - lowest(rotation, position, size))
         out["Torso"] = (torso, np.array([shift[0], lift, shift[2]]))
         return out
 
@@ -455,6 +497,15 @@ def preview(clip, out, frames, views, scale):
 # ---------------------------------------------------------------- checks
 
 
+def travelled(clip, t):
+    """Where the game has moved the character by now, for clips that declare a step."""
+    step = clip.data.get("step")
+    if not step:
+        return np.zeros(3)
+    u = max(0, min(1, (t - step["from"]) / (step["to"] - step["from"])))
+    return np.array([0, 0, -step["distance"] * u * (2 - u)])
+
+
 def check(clip):
     fps, notes = 60, []
     steps = max(2, int(round(clip.length * fps)))
@@ -476,7 +527,7 @@ def check(clip):
         for w in worlds:
             r, p = w[name]
             corners = [p + r @ np.array([sx * half[0], -half[1], sz * half[2]]) for sx in (-1, 1) for sz in (-1, 1)]
-            soles.append((min(c[1] for c in corners), p))
+            soles.append((min(c[1] for c in corners), p + travelled(clip, times[len(soles)])))
         lowest = min(lowest, min(s[0] for s in soles))
         if not clip.data.get("travel"):
             slide = 0.0
@@ -535,7 +586,7 @@ def check(clip):
 def bake(clip, tolerance=0.8, fps=30):
     """joint -> [(t, rx, ry, rz, px, py, pz)] radians, with keys a straight line can replace removed."""
     count = max(1, int(round(clip.length * fps)))
-    times = sorted({round(clip.length * i / count, 4) for i in range(count + 1)} | {round(k["t"], 4) for k in clip.data["keys"]})
+    times = sorted({round(clip.length * i / count, 4) for i in range(count + 1)} | {round(k["t"], 4) for k in clip.data.get("keys", [])} | {round(row[0], 4) for rows in clip.data.get("tracks", {}).values() for row in rows})
     if clip.loop:
         samples = [clip.pose(t if t < clip.length else 0.0) for t in times]
     else:

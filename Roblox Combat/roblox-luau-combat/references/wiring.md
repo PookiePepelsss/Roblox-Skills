@@ -133,7 +133,7 @@ local combat = CombatClient.new(Moves.moves, Moves.openers, {
 			return nil -- their own client plays it, and it replicates to us
 		end
 		local animations = animationsOf(character)
-		local track = if animations then animations.play(clip, { fadeTime = 0.05 }) else nil
+		local track = if animations then animations.play(clip, { fadeTime = 0.09 }) else nil
 		if track and skip > 0 then
 			track.TimePosition = skip
 		end

@@ -2,20 +2,22 @@
 
 ## Start from the clip library
 
-`assets/Clips.luau` (R15) and `assets/ClipsR6.luau` hold 27 baked clips, each reviewed frame by frame in the preview tool. They are large data files: copy them into the project, do not read them. The editable sources are `assets/clips/<Name>.json`.
+`assets/Clips.luau` (R15) and `assets/ClipsR6.luau` hold 30 baked clips, each reviewed frame by frame in the preview tool. They are large data files: copy them into the project, do not read them. The editable sources are `assets/clips/<Name>.json`.
 
 | Clip | Notes |
 |---|---|
 | `Idle`, `SwordIdle` | Breathing loops with trailing arms |
-| `Walk` (5 studs/s), `Run` (16 studs/s) | Planted feet; `authoredSpeed` drives `AnimationPlayer.matchSpeed` |
-| `Jump`, `Fall`, `Land`, `Dash` | Movement states |
-| `SwordSlash1`, `SwordSlash2`, `SwordSlam` | Three-hit combo from the same ready pose; marker `Hit` |
+| `Walk`, `Run` | Planted feet; `authoredSpeed` drives `AnimationPlayer.matchSpeed` |
+| `Jump`, `Fall`, `Land`, `Dash`, `Roll` | Movement states; `Roll` is a full dodge roll |
+| `SwordSlash1`, `SwordSlash2`, `SwordSlam` | Two-handed sword combo; marker `Hit` |
 | `PunchJab`, `PunchCross`, `Block` | Unarmed, shared guard pose; marker `Hit` |
-| `Kick`, `Uppercut`, `SpinSlash` | Enders; marker `Hit`. `SpinSlash` turns the whole body once |
+| `Kick` (roundhouse), `Uppercut`, `SpinKick`, `SpinSlash` | Enders; marker `Hit` |
 | `Parry`, `GuardBreak` | Defense: a quick deflect, and the stagger when a guard breaks |
 | `CastSpell` | Markers `Charge`, `Release` |
 | `HitFront`, `HitBack`, `HitLaunch`, `GetUp`, `Death` | Reactions; `HitLaunch` ends lying down and `GetUp` starts there; `Death` has marker `BodyFall` |
-| `Wave`, `Cheer` | Emotes |
+| `Wave`, `Cheer`, `Dance` | Emotes |
+
+Clips whose JSON has a `step` expect the game to move the character that far while they play (`Dash`, `Roll`, `Kick`, `SpinKick`, `CastSpell`); without it the feet skate.
 
 ```lua
 --!strict

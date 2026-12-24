@@ -13,7 +13,7 @@ Times are seconds from the start of the move, distances are studs, the attacker 
 | `hitbox` | `size` and `offset` of the center, from `HumanoidRootPart` |
 | `damage`, `stun`, `push`, `hitStop` | On a clean hit |
 | `blockStun`, `guardDamage`, `guard` | On block; `"guard": "unblockable"` ignores block |
-| `lunge` | `from`, `to`, `distance`: moves the attacker forward |
+| `lunge` | `from`, `to`, `distance`: moves the attacker forward. When the clip's JSON has a `step`, copy it here so planted feet do not skate |
 | `effects` | `[{"at", "name", "offset"}]`, played at the attacker's feet, facing their way |
 | `hit` | `effect` at the contact point, `reaction` clip on the victim, `shake` |
 | `next` | Button to follow-up move |
