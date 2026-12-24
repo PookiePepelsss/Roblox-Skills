@@ -24,7 +24,7 @@ local function dispose(item: any)
 	elseif kind == "function" then
 		(item :: () -> ())()
 	elseif kind == "table" and type(item.clean) == "function" then
-		item.clean()
+		(item.clean :: () -> ())()
 	else
 		error(`Cleaner cannot clean a {kind}`)
 	end
