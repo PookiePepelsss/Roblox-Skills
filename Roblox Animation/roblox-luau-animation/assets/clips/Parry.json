@@ -1,0 +1,15 @@
+{
+ "name": "Parry",
+ "length": 0.42,
+ "loop": false,
+ "priority": "Action2",
+ "lag": {"RightHand": 0.02, "Head": 0.02},
+ "markers": [{"t": 0.04, "name": "Parry"}],
+ "strike": "RightHand",
+ "keys": [
+  {"t": 0, "ease": "out", "pose": {"LowerTorso": [-4, -20, 0, 0, -0.32, 0], "UpperTorso": [-10, -8, 0], "Head": [8, 26, 0], "RightUpperArm": [70, 20, -6], "RightLowerArm": [104, 0, 0], "LeftUpperArm": [56, 0, -6], "LeftLowerArm": [102, 0, 0]}, "feet": {"R": {"x": 0.5, "y": 0, "z": 0.55, "pitch": 0, "yaw": -30, "knee": 0}, "L": {"x": -0.45, "y": 0, "z": -0.5, "pitch": 0, "yaw": 6, "knee": 0}}},
+  {"t": 0.09, "ease": "inout", "pose": {"LowerTorso": [2, -34, 0, 0.04, -0.34, 0.02], "UpperTorso": [4, -34, -4], "Head": [-2, 62, 0], "RightUpperArm": [112, -46, 34], "RightLowerArm": [40, 0, 0], "LeftUpperArm": [34, 0, -22], "LeftLowerArm": [96, 0, 0]}, "feet": {"R": {"x": 0.5, "y": 0, "z": 0.55, "pitch": 0, "yaw": -30, "knee": 0}, "L": {"x": -0.45, "y": 0, "z": -0.5, "pitch": 0, "yaw": 6, "knee": 0}}},
+  {"t": 0.2, "ease": "inout", "pose": {"LowerTorso": [2, -36, 0, 0.04, -0.35, 0.02], "UpperTorso": [4, -36, -4], "Head": [-2, 66, 0], "RightUpperArm": [116, -50, 38], "RightLowerArm": [44, 0, 0]}, "feet": {"R": {"x": 0.5, "y": 0, "z": 0.55, "pitch": 0, "yaw": -30, "knee": 0}, "L": {"x": -0.45, "y": 0, "z": -0.5, "pitch": 0, "yaw": 6, "knee": 0}}},
+  {"t": 0.42, "pose": {"LowerTorso": [-4, -20, 0, 0, -0.32, 0], "UpperTorso": [-10, -8, 0], "Head": [8, 26, 0], "RightUpperArm": [46, 0, 6], "RightLowerArm": [116, 0, 0], "LeftUpperArm": [56, 0, -6], "LeftLowerArm": [102, 0, 0]}, "feet": {"R": {"x": 0.5, "y": 0, "z": 0.55, "pitch": 0, "yaw": -30, "knee": 0}, "L": {"x": -0.45, "y": 0, "z": -0.5, "pitch": 0, "yaw": 6, "knee": 0}}}
+ ]
+}

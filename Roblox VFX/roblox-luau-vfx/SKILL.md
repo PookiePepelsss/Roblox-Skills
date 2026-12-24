@@ -1,6 +1,6 @@
 ---
 name: roblox-luau-vfx
-description: Design and build high-quality Roblox VFX - ability effects, slashes, impacts, explosions, beams, auras, charge-ups, summons, shockwaves, trails, and hit sparks - from ParticleEmitters with flipbooks, Beams, Trails, mesh effects, lights, and screen effects, with eight ready effects and a tool that renders an effect without Studio, timed to animation, played on clients with pooling, quality scaling, and performance budgets. Use whenever the user wants VFX, particles, an ability or skill effect, an anime-style or stylized effect, effect timing, camera shake or screen flash, or says an effect looks weak, flat, messy, or laggy, including when they share reference videos or images of effects. Not for texture painting or 3D modeling.
+description: Design and build high-quality Roblox VFX - ability effects, slashes, impacts, explosions, beams, auras, charge-ups, summons, shockwaves, trails, and hit sparks - from ParticleEmitters with flipbooks, Beams, Trails, mesh effects, lights, and screen effects, with ten ready effects and a tool that renders an effect as images or video without Studio, timed to animation, played on clients with pooling, quality scaling, and performance budgets. Use whenever the user wants VFX, particles, an ability or skill effect, an anime-style or stylized effect, effect timing, camera shake or screen flash, or says an effect looks weak, flat, messy, or laggy, including when they share reference videos or images of effects. Not for texture painting or 3D modeling.
 ---
 
 # Roblox Luau VFX
@@ -9,7 +9,7 @@ Strong effects are designed like animation: a readable shape, a clear sequence (
 
 ## Fast path
 
-`assets/Effects.luau` holds eight ready effects as data, each reviewed in the preview tool: `HitSpark`, `SlashArc`, `GroundSlam`, `Explosion`, `ChargeUp`, `EnergyBeam`, `Heal`, `DashBurst`. Recolor, rescale, or retime the nearest one before designing from nothing. `VfxBuilder.build(data)` makes the template; `VfxTimeline` plays it.
+`assets/Effects.luau` holds ten ready effects as data, each reviewed in the preview tool: `HitSpark`, `SlashArc`, `SlashArcLeft`, `SpinArc`, `GroundSlam`, `Explosion`, `ChargeUp`, `EnergyBeam`, `Heal`, `DashBurst`. Recolor, rescale, or retime the nearest one before designing from nothing. `VfxBuilder.build(data)` makes the template; `VfxTimeline` plays it.
 
 ## Workflow
 
@@ -44,7 +44,7 @@ Strong effects are designed like animation: a readable shape, a clear sequence (
 | Effect data format, the preview tool, the ready library | `references/data-effects.md` |
 | Recipes: slash, hit spark, shockwave, ground crack, charge-up, beam, explosion, aura, dash trail, summon | `references/recipes.md` |
 
-Script: `scripts/vfxtool.py` (preview, check, export).
+Script: `scripts/vfxtool.py` (preview, video, check, export).
 
 Assets:
 - `assets/Effects.luau` (generated data; sources in `assets/effects/*.json`) and `assets/VfxBuilder.luau` (data to template).

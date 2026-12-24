@@ -1,0 +1,18 @@
+{
+  "name": "Uppercut",
+  "clip": "Uppercut",
+  "active": [0.3, 0.42],
+  "cancel": 0.62,
+  "hitbox": {"size": [4, 7, 4], "offset": [0, 1, -1.8]},
+  "damage": 16,
+  "stun": 0.8,
+  "push": 2.5,
+  "hitStop": 0.09,
+  "blockStun": 0.22,
+  "guardDamage": 25,
+  "lunge": {"from": 0.22, "to": 0.32, "distance": 1},
+  "effects": [],
+  "hit": {"effect": "HitSpark", "reaction": "HitLaunch", "shake": 0.45},
+  "next": {},
+  "target": 3.4
+}

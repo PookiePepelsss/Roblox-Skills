@@ -2,7 +2,7 @@
 
 ## Start from the clip library
 
-`assets/Clips.luau` (R15) and `assets/ClipsR6.luau` hold 20 baked clips, each reviewed frame by frame in the preview tool. They are large data files: copy them into the project, do not read them. The editable sources are `assets/clips/<Name>.json`.
+`assets/Clips.luau` (R15) and `assets/ClipsR6.luau` hold 27 baked clips, each reviewed frame by frame in the preview tool. They are large data files: copy them into the project, do not read them. The editable sources are `assets/clips/<Name>.json`.
 
 | Clip | Notes |
 |---|---|
@@ -11,8 +11,10 @@
 | `Jump`, `Fall`, `Land`, `Dash` | Movement states |
 | `SwordSlash1`, `SwordSlash2`, `SwordSlam` | Three-hit combo from the same ready pose; marker `Hit` |
 | `PunchJab`, `PunchCross`, `Block` | Unarmed, shared guard pose; marker `Hit` |
+| `Kick`, `Uppercut`, `SpinSlash` | Enders; marker `Hit`. `SpinSlash` turns the whole body once |
+| `Parry`, `GuardBreak` | Defense: a quick deflect, and the stagger when a guard breaks |
 | `CastSpell` | Markers `Charge`, `Release` |
-| `HitFront`, `HitBack`, `Death` | Reactions; `Death` has marker `BodyFall` |
+| `HitFront`, `HitBack`, `HitLaunch`, `GetUp`, `Death` | Reactions; `HitLaunch` ends lying down and `GetUp` starts there; `Death` has marker `BodyFall` |
 | `Wave`, `Cheer` | Emotes |
 
 ```lua
@@ -36,6 +38,7 @@ Copy the nearest file in `assets/clips/`, change it, and look at it:
 
 ```
 python3 scripts/animtool.py preview my.json out.png --view side,front34 --frames 10
+python3 scripts/animtool.py video my.json out.mp4 --slow 2     # or .gif
 python3 scripts/animtool.py check my.json
 python3 scripts/animtool.py export MyClips.luau my.json        # add --r6 for an R6 rig
 ```

@@ -1,0 +1,19 @@
+{
+  "name": "SwordSlam",
+  "clip": "SwordSlam",
+  "input": "Heavy",
+  "active": [0.54, 0.64],
+  "cancel": 0.95,
+  "hitbox": {"size": [6, 6, 7], "offset": [0, -0.5, -3.8]},
+  "damage": 22,
+  "stun": 0.75,
+  "push": 2,
+  "hitStop": 0.1,
+  "blockStun": 0.3,
+  "guardDamage": 45,
+  "lunge": {"from": 0.4, "to": 0.52, "distance": 2.2},
+  "effects": [{"at": 0.55, "name": "GroundSlam", "offset": [0, 0, -5]}],
+  "hit": {"effect": "HitSpark", "reaction": "HitLaunch", "shake": 0.6},
+  "next": {},
+  "target": 6.2
+}

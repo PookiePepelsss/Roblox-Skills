@@ -1,0 +1,18 @@
+{
+  "name": "SwordSlash2",
+  "clip": "SwordSlash2",
+  "active": [0.23, 0.31],
+  "cancel": 0.43,
+  "hitbox": {"size": [8, 5, 5.5], "offset": [0, 0, -3]},
+  "damage": 9,
+  "stun": 0.6,
+  "push": 1.6,
+  "hitStop": 0.05,
+  "blockStun": 0.16,
+  "guardDamage": 12,
+  "lunge": {"from": 0.16, "to": 0.27, "distance": 1.8},
+  "effects": [{"at": 0.2, "name": "SlashArc"}],
+  "hit": {"effect": "HitSpark", "reaction": "HitFront", "shake": 0.2},
+  "next": {"Light": "SpinSlash", "Heavy": "SwordSlam"},
+  "target": 6
+}

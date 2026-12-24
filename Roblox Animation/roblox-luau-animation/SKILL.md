@@ -1,6 +1,6 @@
 ---
 name: roblox-luau-animation
-description: Create and use high-quality Roblox animations - character, NPC, tool, and object motion that reads clearly and feels good. Covers animation craft (posing, timing, anticipation, follow-through, arcs, easing, loops), 20 ready-made R15 and R6 clips, a tool that renders and checks a clip without Studio, authoring with generate_animation, the Animation Editor, or code-built KeyframeSequences, and runtime use with Animator, priorities, fades, markers, Animation Graphs and SetParameter, IKControl, and AnimationConstraint joints. Use whenever the user wants an animation made, improved, retimed, or played - attacks, emotes, idles, walk or run cycles, hit reactions, deaths, tool swings, door or chest motion - or says an animation looks stiff, floaty, robotic, or janky. Not for rigging or modeling.
+description: Create and use high-quality Roblox animations - character, NPC, tool, and object motion that reads clearly and feels good. Covers animation craft (posing, timing, anticipation, follow-through, arcs, easing, loops), 27 ready-made R15 and R6 clips, a tool that renders a clip to images or video and checks it without Studio, authoring with generate_animation, the Animation Editor, or code-built KeyframeSequences, and runtime use with Animator, priorities, fades, markers, Animation Graphs and SetParameter, IKControl, and AnimationConstraint joints. Use whenever the user wants an animation made, improved, retimed, or played - attacks, emotes, idles, walk or run cycles, hit reactions, deaths, tool swings, door or chest motion - or says an animation looks stiff, floaty, robotic, or janky. Not for rigging or modeling.
 ---
 
 # Roblox Luau Animation
@@ -12,7 +12,7 @@ Good animation is readable poses, deliberate timing, and motion that obeys weigh
 | Situation | Method |
 |---|---|
 | Full-body character motion from a description (dance, emote, attack, walk style) | `generate_animation` (Studio MCP tool) with a prompt written per `references/authoring.md`, then polish |
-| A common action (idle, walk, run, jump, sword or punch combo, block, cast, hit, death, emote), R15 or R6 | The ready-made library, `assets/Clips.luau` or `assets/ClipsR6.luau` (`references/recipes.md`), adjusted to fit |
+| A common action (idle, walk, run, jump, sword or punch combo, kick, block, parry, cast, hit, knockdown, death, emote), R15 or R6 | The ready-made library, `assets/Clips.luau` or `assets/ClipsR6.luau` (`references/recipes.md`), adjusted to fit |
 | A new character clip, with a shell available | Clip JSON plus `scripts/animtool.py`: foot targets solved by IK, a rendered preview you can look at, measured checks, export to Luau |
 | Precise, simple, or mechanical motion (tool swing, recoil, chest lid, idle breathing, procedural poses) | Code-built `KeyframeSequence` with `assets/KeyframeBuilder.luau`, starting from `assets/Poses.luau` (R15 or R6) |
 | The same motion for the other hand or side | `KeyframeBuilder.mirror` on the clip table |
@@ -48,7 +48,7 @@ Read `references/principles.md` before authoring anything by hand. The short ver
 
 - Load on the `Animator` (under `Humanoid` or `AnimationController`), never `Humanoid:LoadAnimation`. Load once per character and cache the tracks.
 - Player characters animate from the owning client (it replicates); NPCs from the server, or from clients only when purely cosmetic.
-- Gameplay timing (hit frames, footsteps) uses animation markers for effects only; build the effects themselves with `roblox-luau-vfx`. The server decides hits on its own timing; a marker is never authority.
+- Gameplay timing (hit frames, footsteps) uses animation markers for effects only; build the effects themselves with `roblox-luau-vfx`, and whole attacks (clip, effect, hitbox, reaction, combos) with `roblox-luau-combat`. The server decides hits on its own timing; a marker is never authority.
 - Pick priorities on purpose (Core < Idle < Movement < Action < Action2 < Action3 < Action4) and fade between tracks (0.1-0.3 s typical) instead of snapping.
 - Prefer Animation Graphs over scripted state machines and `AdjustWeight` blending; drive them with `track:SetParameter` (numbers and booleans, about 16 at most).
 - R15 avatars switch to `AnimationConstraint` joints on February 18, 2027: never write `Motor6D` `C0`/`C1` for poses.
@@ -63,10 +63,10 @@ Read `references/principles.md` before authoring anything by hand. The short ver
 | Recipes: idle, walk/run, attack combo, hit react, death, emote, tool swing, objects | `references/recipes.md` |
 | Editing an existing Animation Graph from code | `references/runtime.md` (Animation Graphs) and `assets/GraphInspector.luau` |
 
-Script: `scripts/animtool.py` (preview, check, export; `--r6` re-poses R15 clips on R6).
+Script: `scripts/animtool.py` (preview, video, check, export; `--r6` re-poses R15 clips on R6).
 
 Assets:
-- `assets/Clips.luau`, `assets/ClipsR6.luau`: 20 baked clips. Large generated data: copy, never read. Sources in `assets/clips/*.json`.
+- `assets/Clips.luau`, `assets/ClipsR6.luau`: 27 baked clips. Large generated data: copy, never read. Sources in `assets/clips/*.json`.
 - `assets/KeyframeBuilder.luau`: build R15 or R6 clips from pose tables or baked tracks, convert R6 joint frames, retime, mirror left/right, layer offsets, preview.
 - `assets/Poses.luau`: starting poses (ready, guard, crouch, sprint lean, hit, cheer), blending, and the joint axis convention.
 - `assets/AnimationLint.luau`: measurable fault checker (Studio extractor plus a pure analyzer).

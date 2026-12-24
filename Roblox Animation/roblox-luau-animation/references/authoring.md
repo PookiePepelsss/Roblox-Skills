@@ -30,7 +30,10 @@ Use this whenever a shell is available. It needs Python with numpy and opencv (`
 2. `preview` to a PNG and **look at the image**. Check silhouette, weight over the feet, wind-up size, head direction, and that the strike travels in an arc. Use `side` and `front34` together; one view hides half the faults.
 3. `check` for foot slide, floor contact, loop seams, joint limits, strike contrast, balance.
 4. Adjust and repeat. Two or three rounds is normal; do not hand over a clip you have not looked at.
-5. `export` (and `export --r6`) to Luau, then `KeyframeBuilder.buildTracks`.
+5. `video` to an .mp4 or .gif to judge timing, which stills hide. Show it to the user.
+6. `export` (and `export --r6`) to Luau, then `KeyframeBuilder.buildTracks`.
+
+Strikes need a key **at contact**, not only wind-up and follow-through. With just those two, wrist and elbow lag leave the weapon behind the body while the hand is already past the target. Print or preview the weapon tip every 0.02 s around the hit, and drop the forearm and hand `lag` to about 0.01 s on fast swings.
 
 The preview uses standard block proportions. Avatars with other proportions scale the offsets, so check contacts once on the real rig.
 

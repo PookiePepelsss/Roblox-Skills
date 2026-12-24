@@ -1,0 +1,18 @@
+{
+  "name": "PunchJab",
+  "clip": "PunchJab",
+  "active": [0.12, 0.18],
+  "cancel": 0.26,
+  "hitbox": {"size": [4, 4, 4], "offset": [0, 0.5, -2]},
+  "damage": 5,
+  "stun": 0.36,
+  "push": 0.8,
+  "hitStop": 0.04,
+  "blockStun": 0.1,
+  "guardDamage": 6,
+  "lunge": {"from": 0.08, "to": 0.14, "distance": 0.8},
+  "effects": [],
+  "hit": {"effect": "HitSpark", "reaction": "HitFront", "shake": 0.12},
+  "next": {"Light": "PunchCross", "Heavy": "Kick"},
+  "target": 3.8
+}

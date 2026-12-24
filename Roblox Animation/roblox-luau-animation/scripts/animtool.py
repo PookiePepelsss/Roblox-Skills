@@ -2,6 +2,7 @@
 """Author, preview, check, and export R15 / R6 clips without Studio.
 
   python3 animtool.py preview clip.json out.png [--frames 10] [--view side,front34]
+  python3 animtool.py video   clip.json out.mp4 [--slow 3] [--view front34]   (.gif also works)
   python3 animtool.py check   clip.json [clip2.json ...]
   python3 animtool.py export  out.luau clip.json [clip2.json ...]
   Add --r6 to any of them to re-pose an R15 clip on an R6 rig.
@@ -25,6 +26,8 @@ feet: world targets relative to the ground under the root (x right, y height, z 
   forward is negative). Legs are solved by IK every baked frame, so planted feet stay planted.
   A foot that moves between two ground keys lifts on its own; ease "linear" keeps it down
   (ground contact in a walk or run). A foot never mentioned stays at rest. "feet": false on the clip keys legs by hand instead.
+Clip flags: "locomotion" (feet meant to travel), "travel"/"airborne" (skip ground checks),
+  "spin" (the body turns past 90 degrees), "prop" {"part", "size", "offset"} for a held weapon.
 ease (how a key eases toward the next): spline (flows through, default), in, out, inout,
   linear, hold.
 """
@@ -236,7 +239,10 @@ class Clip:
             self.unreached = max(self.unreached, distance - longest)
             distance = longest
         direction = reach / np.linalg.norm(reach)
-        pole = ry(math.radians(foot[4] * 0.6 + foot[5] * -sign)) @ np.array([0, 0, -1.0])
+        if self.data.get("spin"):  # full turns: the knees follow the hips, not the foot angle
+            pole = rotation @ np.array([0, 0, -1.0])
+        else:
+            pole = ry(math.radians(foot[4] * 0.6 + foot[5] * -sign)) @ np.array([0, 0, -1.0])
         pole = pole - direction * (pole @ direction)
         pole /= np.linalg.norm(pole)
         cos_hip = max(-1, min(1, (THIGH**2 + distance**2 - SHIN**2) / (2 * THIGH * distance)))
@@ -327,6 +333,18 @@ VIEWS = {"side": (90, 8), "front34": (215, 12), "front": (180, 8), "back": (0, 1
 COLORS = {"Right": (80, 140, 245), "Left": (235, 160, 90), "Head": (150, 215, 245), "": (190, 190, 200)}
 
 
+def clip_parts(clip, world):
+    """(name, rotation, position, size) of every rig part, plus the held prop."""
+    parts = [(n, *world[n], clip.rig[n][3]) for n in clip.rig]
+    prop = clip.data.get("prop")
+    if prop:
+        part = prop["part"] if prop["part"] in world else "Right Arm"
+        r, p = world[part]
+        r2 = r @ euler(*prop.get("rotation", [0, 0, 0]))
+        parts.append(("prop", r2, p + r @ np.array([0, -clip.rig[part][3][1] / 2, 0]) + r2 @ np.array(prop.get("offset", [0, 0, -2])), prop["size"]))
+    return parts
+
+
 def draw(clip, t, view, size, scale):
     import cv2
 
@@ -345,13 +363,7 @@ def draw(clip, t, view, size, scale):
             cv2.line(image, (int(pa[0]), int(pa[1])), (int(pb[0]), int(pb[1])), (58, 58, 62), 1, cv2.LINE_AA)
     faces = []
     world = clip.world(t)
-    parts = [(n, *world[n], clip.rig[n][3]) for n in clip.rig]
-    prop = clip.data.get("prop")
-    if prop:
-        part = prop["part"] if prop["part"] in world else "Right Arm"
-        r, p = world[part]
-        r2 = r @ euler(*prop.get("rotation", [0, 0, 0]))
-        parts.append(("prop", r2, p + r @ np.array([0, -clip.rig[part][3][1] / 2, 0]) + r2 @ np.array(prop.get("offset", [0, 0, -2])), prop["size"]))
+    parts = clip_parts(clip, world)
     for name, r, p, dims in parts:
         shrink = 0.86 if name != "prop" else 1.0
         h = np.array(dims) / 2 * np.array([shrink, 1, shrink])
@@ -382,6 +394,29 @@ def draw(clip, t, view, size, scale):
                 eye = (a * (1 - u) + b * u) * 0.42 + (d * (1 - u) + c * u) * 0.58
                 cv2.circle(image, (int(eye[0]), int(eye[1])), 2, (30, 30, 30), -1, cv2.LINE_AA)
     return image
+
+
+def video(clip, out, view, slow, scale, fps=30):
+    """Writes .mp4 or .gif; loops play three times. `slow` 3 plays at a third of the speed."""
+    import cv2
+
+    length = clip.length * (3 if clip.loop else 1) + (0 if clip.loop else 0.3)
+    count = int(length * slow * fps)
+    times = [i / fps / slow for i in range(count)]
+    frames = (draw(clip, t % clip.length if clip.loop else min(t, clip.length), view, (int(8 * scale) // 2 * 2, int(8 * scale) // 2 * 2), scale) for t in times)
+    if out.endswith(".gif"):
+        from PIL import Image
+
+        images = [Image.fromarray(f[..., ::-1]).quantize(64) for f in frames]
+        images[0].save(out, save_all=True, append_images=images[1:], duration=int(1000 / fps), loop=0)
+    else:
+        writer = None
+        for frame in frames:
+            if writer is None:
+                writer = cv2.VideoWriter(out, cv2.VideoWriter_fourcc(*"mp4v"), fps, (frame.shape[1], frame.shape[0]))
+            writer.write(frame)
+        writer.release()
+    print(f"wrote {out}: {clip.name}, {count / fps:.1f} s at {1 / slow:g}x speed")
 
 
 def preview(clip, out, frames, views, scale):
@@ -416,7 +451,7 @@ def check(clip):
     for t in times:
         clip.pose(t)
         reach = max(reach, clip.unreached)
-    if reach > 0.03:
+    if reach > 0.03 and not clip.data.get("airborne"):  # in the air a leg just straightens
         notes.append(f"[fix] reach: a leg is {reach:.2f} studs too short for its foot target; lower the hips or shorten the step")
 
     foot_names = ("RightFoot", "LeftFoot") if clip.rig_name == "R15" else ("Right Leg", "Left Leg")
@@ -584,6 +619,12 @@ def main():
     p.add_argument("--frames", type=int, default=10)
     p.add_argument("--view", default="side,front34")
     p.add_argument("--scale", type=float, default=26)
+    p = commands.add_parser("video")
+    p.add_argument("clip")
+    p.add_argument("out")
+    p.add_argument("--slow", type=float, default=1)
+    p.add_argument("--view", default="front34")
+    p.add_argument("--scale", type=float, default=48)
     p = commands.add_parser("check")
     p.add_argument("clips", nargs="+")
     p = commands.add_parser("export")
@@ -594,6 +635,8 @@ def main():
     args = parser.parse_args()
     if args.command == "preview":
         preview(load(args.clip, args.r6), args.out, args.frames, args.view.split(","), args.scale)
+    elif args.command == "video":
+        video(load(args.clip, args.r6), args.out, args.view, args.slow, args.scale)
     elif args.command == "check":
         sys.exit(1 if any([check(load(c, args.r6)) for c in args.clips]) else 0)
     else:

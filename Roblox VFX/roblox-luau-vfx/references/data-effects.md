@@ -8,6 +8,7 @@ An effect is one JSON file: emitters, arcs (crescents), bolts (beams), lights, a
 python3 scripts/vfxtool.py preview my.json out.png                 # 8 frames, dense at the start
 python3 scripts/vfxtool.py preview my.json out.png --light          # daylight background
 python3 scripts/vfxtool.py preview my.json out.png --times 0.02,0.06,0.15,0.4
+python3 scripts/vfxtool.py video my.json out.mp4 --slow 2          # or .gif
 python3 scripts/vfxtool.py check my.json
 python3 scripts/vfxtool.py export Effects.luau my.json other.json
 ```
@@ -47,7 +48,7 @@ end
 return table.freeze({ play = play })
 ```
 
-Origins: `HitSpark`, `SlashArc`, `ChargeUp`, `EnergyBeam`, `Heal`, `DashBurst` expect the ground point under the character, facing its look direction (they place themselves about 3 studs up). `GroundSlam` and `Explosion` expect the ground point of the impact.
+Origins: `HitSpark`, the slash arcs, `ChargeUp`, `EnergyBeam`, `Heal`, `DashBurst` expect the ground point under the character, facing its look direction (they place themselves about 3 studs up). `GroundSlam` and `Explosion` expect the ground point of the impact.
 
 ## Fields
 
@@ -68,10 +69,11 @@ Origins: `HitSpark`, `SlashArc`, `ChargeUp`, `EnergyBeam`, `Heal`, `DashBurst` e
 
 | Clip marker (`roblox-luau-animation`) | Effect |
 |---|---|
-| `SwordSlash1`, `SwordSlash2` `Hit` | `SlashArc` on the swing, `HitSpark` at the contact point |
+| `SwordSlash1` `Hit` | `SlashArc` on the swing, `HitSpark` at the contact point |
+| `SwordSlash2` / `SpinSlash` `Hit` | `SlashArcLeft` / `SpinArc`, plus `HitSpark` |
 | `SwordSlam` `Hit` | `GroundSlam` |
-| `PunchJab`, `PunchCross` `Hit` | `HitSpark` |
+| `PunchJab`, `PunchCross`, `Uppercut`, `Kick` `Hit` | `HitSpark` |
 | `CastSpell` `Charge` / `Release` | `ChargeUp` (cancel its handle on release) / `EnergyBeam` |
 | `Dash` start | `DashBurst` |
 
-Start `SlashArc` about 0.03 s before the `Hit` marker so the crescent peaks on contact, and add the clip's hit stop on the same frame.
+Start `SlashArc` about 0.03 s before the `Hit` marker so the crescent peaks on contact, and add the clip's hit stop on the same frame. A crescent that sweeps against the blade reads as wrong at once: match its direction, and look at both together with `roblox-luau-combat`'s `movetool.py`.

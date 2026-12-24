@@ -43,6 +43,19 @@ jobs:
           python3 "$vfx/scripts/vfxtool.py" check "$vfx"/assets/effects/*.json
           python3 "$vfx/scripts/vfxtool.py" preview "$vfx/assets/effects/Explosion.json" "$RUNNER_TEMP/boom.png" --frames 4
 
+      - name: Combat moves pass their checks, render, and match their exports
+        run: |
+          combat="Roblox Combat/roblox-luau-combat"
+          moves="$combat/assets/moves"
+          python3 "$combat/scripts/movetool.py" check "$moves"/*.json
+          # A move that stuns until it lands again must be refused.
+          sed 's/"stun": 0.75/"stun": 3/' "$moves/SwordSlam.json" > "$RUNNER_TEMP/SwordSlam.json"
+          ! python3 "$combat/scripts/movetool.py" check "$RUNNER_TEMP/SwordSlam.json" || exit 1
+          python3 "$combat/scripts/movetool.py" preview "$moves/SwordSlash1.json" "$RUNNER_TEMP/combo.png" "$moves/SwordSlash2.json" --frames 4
+          python3 "$combat/scripts/movetool.py" export "$RUNNER_TEMP/Moves.luau" "$moves"/S*.json
+          diff "$RUNNER_TEMP/Moves.luau" "$combat/assets/Moves.luau"
+          diff "$combat/assets/Hitbox.luau" "Luau Programming/roblox-luau-programming/assets/Hitbox.luau"
+
       - name: Packages match sources
         run: bash tools/check_packages.sh
 

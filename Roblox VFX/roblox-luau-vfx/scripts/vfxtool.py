@@ -2,6 +2,7 @@
 """Preview, check, and export VFX data without Studio.
 
   python3 vfxtool.py preview effect.json out.png [--frames 8] [--light] [--times 0.05,0.1,0.3]
+  python3 vfxtool.py video   effect.json out.mp4 [--slow 4] [--light]      (.gif also works)
   python3 vfxtool.py check   effect.json [more.json ...]
   python3 vfxtool.py export  Effects.luau effect.json [more.json ...]
 
@@ -176,6 +177,17 @@ def draw_sprite(image, sprite, corners, color, alpha, additive):
 
 def render(effect, particles, textures, t, width, height, light, eye):
     camera = Camera(np.array(eye, float), np.array(effect.get("lookAt", [0, 2.5, 0]), float), width, height)
+    image, floor = backdrop(camera, width, height, light)
+    glow = sum(tween_value(effect, n, "Brightness", t) for n in effect.get("lights", {}))
+    for box in effect.get("scene", [[-5, 2.5, 0, 2, 5, 1]]):
+        x, y, z, w, h, _ = box
+        p0, p1 = camera.project([x - w / 2, y + h / 2, z]), camera.project([x + w / 2, y - h / 2, z])
+        cv2.rectangle(image, (int(p0[0]), int(p0[1])), (int(p1[0]), int(p1[1])), tuple(min(1, c * 1.5 + 0.03 * glow) for c in floor), -1)
+    draw_effect(image, camera, effect, particles, textures, t)
+    return develop(image)
+
+
+def backdrop(camera, width, height, light):
     horizon = camera.project(camera.eye + np.array([camera.forward[0], 0, camera.forward[2]]) * 1000)[1]
     image = np.zeros((height, width, 3), np.float32)
     sky, floor = ((0.62, 0.74, 0.86), (0.42, 0.45, 0.5)) if light else ((0.05, 0.06, 0.1), (0.1, 0.11, 0.14))
@@ -186,12 +198,11 @@ def render(effect, particles, textures, t, width, height, light, eye):
         for a, b in (((k, 0, -20), (k, 0, 8)), ((-20, 0, k if k < 8 else 8), (20, 0, k if k < 8 else 8))):
             pa, pb = camera.project(a), camera.project(b)
             cv2.line(image, (int(pa[0]), int(pa[1])), (int(pb[0]), int(pb[1])), grid, 1, cv2.LINE_AA)
-    glow = sum(tween_value(effect, n, "Brightness", t) for n in effect.get("lights", {}))
-    for box in effect.get("scene", [[-5, 2.5, 0, 2, 5, 1]]):
-        x, y, z, w, h, _ = box
-        p0, p1 = camera.project([x - w / 2, y + h / 2, z]), camera.project([x + w / 2, y - h / 2, z])
-        cv2.rectangle(image, (int(p0[0]), int(p0[1])), (int(p1[0]), int(p1[1])), tuple(min(1, c * 1.5 + 0.03 * glow) for c in floor), -1)
+    return image, floor
 
+
+def draw_effect(image, camera, effect, particles, textures, t):
+    """Adds one effect at time `t`, in the effect's own space, to a float image."""
     draws = []
     for name, start, life, position, velocity, rotation, spin in particles:
         age = t - start
@@ -262,6 +273,10 @@ def render(effect, particles, textures, t, width, height, light, eye):
                     quad = np.array([camera.project(middle[i] + across[i] * lower)[:2], camera.project(middle[i] + across[i] * upper)[:2], camera.project(middle[i + 1] + across[i + 1] * upper)[:2], camera.project(middle[i + 1] + across[i + 1] * lower)[:2]])
                     cv2.fillConvexPoly(layer, np.int32(quad), (color * math.exp(-(band**2) * 3)).tolist())
             image += cv2.GaussianBlur(layer, (0, 0), 1.2)
+
+
+def develop(image):
+    """Bloom and tone mapping: float scene to 8-bit RGB."""
     bright = np.clip(image - 0.9, 0, 4)
     image += 0.35 * cv2.GaussianBlur(bright, (0, 0), 7) + 0.2 * cv2.GaussianBlur(bright, (0, 0), 20)
     return (np.clip(1 - np.exp(-1.35 * image), 0, 1) * 255).astype(np.uint8)
@@ -283,6 +298,30 @@ def preview(effect, out, frames, light, times, eye):
         cells.append(np.zeros_like(cells[0]))
     cv2.imwrite(out, np.vstack([np.hstack(cells[i : i + 4]) for i in range(0, len(cells), 4)]))
     print(f"wrote {out}: {effect['name']}, {len(times)} frames, {len(particles)} particles in total")
+
+
+def video(effect, out, light, eye, slow, fps=30):
+    """Writes .mp4 or .gif. `slow` 4 plays at quarter speed, the best way to judge timing."""
+    textures = {k: v.astype(np.float32) for k, v in make_textures().items()}
+    particles = simulate(effect)
+    count = int(effect["duration"] * slow * fps)
+    save_video(out, (render(effect, particles, textures, i / fps / slow, 480, 400, light, eye) for i in range(count)), fps)
+    print(f"wrote {out}: {effect['name']}, {count / fps:.1f} s at {1 / slow:g}x speed")
+
+
+def save_video(out, frames, fps):
+    if out.endswith(".gif"):
+        from PIL import Image
+
+        images = [Image.fromarray(f).quantize(128) for f in frames]
+        images[0].save(out, save_all=True, append_images=images[1:], duration=int(1000 / fps), loop=0)
+        return
+    writer = None
+    for frame in frames:
+        if writer is None:
+            writer = cv2.VideoWriter(out, cv2.VideoWriter_fourcc(*"mp4v"), fps, (frame.shape[1], frame.shape[0]))
+        writer.write(frame[..., ::-1])
+    writer.release()
 
 
 def check(effect):
@@ -408,6 +447,11 @@ def main():
     p.add_argument("--times", default="")
     p.add_argument("--light", action="store_true", help="daylight background")
     p.add_argument("--eye", default="", help="camera position x,y,z (default: the effect's \"eye\")")
+    p = commands.add_parser("video")
+    p.add_argument("effect")
+    p.add_argument("out")
+    p.add_argument("--slow", type=float, default=3)
+    p.add_argument("--light", action="store_true")
     p = commands.add_parser("check")
     p.add_argument("effects", nargs="+")
     p = commands.add_parser("export")
@@ -418,6 +462,9 @@ def main():
         times = [float(t) for t in args.times.split(",") if t]
         effect = load(args.effect)
         preview(effect, args.out, args.frames, args.light, times, [float(v) for v in args.eye.split(",")] if args.eye else effect.get("eye", [8, 6, 17]))
+    elif args.command == "video":
+        effect = load(args.effect)
+        video(effect, args.out, args.light, effect.get("eye", [8, 6, 17]), args.slow)
     elif args.command == "check":
         sys.exit(1 if any([check(load(e)) for e in args.effects]) else 0)
     else:
