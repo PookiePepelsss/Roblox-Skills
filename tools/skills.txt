@@ -9,3 +9,4 @@ Roblox Cross-Server:roblox-luau-crossserver
 Roblox Animation:roblox-luau-animation
 Roblox VFX:roblox-luau-vfx
 Roblox Combat:roblox-luau-combat
+Roblox Cutscene:roblox-luau-cutscene
