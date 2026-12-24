@@ -31,7 +31,8 @@ local Net = require(ReplicatedStorage.Shared.Net)
 
 -- Server-owned numbers. Windup matches the "Hit" marker of the animation clip.
 local sword = table.freeze({ windup = 0.24, active = 0.12, damage = 20, stun = 0.35 })
-local cooldowns: Cooldowns.Cooldowns<Player> = Cooldowns.new({ Attack = { seconds = 0.6 }, Dash = { seconds = 3, charges = 2 } })
+local rules: { [string]: Cooldowns.Rule } = { Attack = { seconds = 0.6 }, Dash = { seconds = 3, charges = 2 } }
+local cooldowns = Cooldowns.new(rules) :: Cooldowns.Cooldowns<Player>
 local machines: { [Model]: StateMachine.StateMachine } = {}
 
 local function onCharacter(character: Model)
@@ -91,7 +92,9 @@ function Combat.start()
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayer, player)
 	end
-	Players.PlayerRemoving:Connect(cooldowns.forget)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		cooldowns.forget(player)
+	end)
 end
 
 return table.freeze(Combat)

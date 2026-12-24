@@ -24,11 +24,10 @@ def module(path: Path) -> dict:
 
 def main(lsp: str, definitions: str) -> int:
     shutil.rmtree(WORK, ignore_errors=True)
-    server, shared = WORK / "server", WORK / "shared"
-    server.mkdir(parents=True)
-    shared.mkdir()
+    server, shared, vfx, tools = (WORK / name for name in ("server", "shared", "vfx", "tools"))
     assets = sorted(ROOT.glob("*/roblox-luau-*/assets/*.luau"))
-    for target in (server, shared):
+    for target in (server, shared, vfx, tools):
+        target.mkdir(parents=True)
         for asset in assets:
             shutil.copy(asset, target / asset.name)
     origins = {}
@@ -53,9 +52,14 @@ def main(lsp: str, definitions: str) -> int:
         "className": "DataModel",
         "children": [
             {
+                "name": "ServerStorage",
+                "className": "ServerStorage",
+                "children": [{"name": "AnimationTools", "className": "Folder", "children": [module(p) for p in sorted(tools.glob("*.luau"))]}],
+            },
+            {
                 "name": "ReplicatedStorage",
                 "className": "ReplicatedStorage",
-                "children": [{"name": "Shared", "className": "Folder", "children": shared_nodes + [{"name": "Vfx", "className": "Folder", "children": []}]}],
+                "children": [{"name": "Shared", "className": "Folder", "children": shared_nodes + [{"name": "Vfx", "className": "Folder", "children": [module(p) for p in sorted(vfx.glob("*.luau"))]}]}],
             },
             {
                 "name": "ServerScriptService",
@@ -77,7 +81,13 @@ def main(lsp: str, definitions: str) -> int:
         found = re.search(r"(Doc\d+)\.luau(?: \[[^\]]*\])?[(:](\d+)[,:]\d+\)?.*?:\s*(.*)", line)
         if not found or found.group(1) not in origins:
             continue
-        if re.search(r"Unknown require|unsupported path|LocalUnused|FunctionUnused|ImportUnused", line):
+        if re.search(
+            r"Unknown require|unsupported path|LocalUnused|FunctionUnused|ImportUnused"
+            # The reader's own modules and values: Weapons, Shop, Violations, player...
+            r"|Key '\w+' not found in external type '(?:Folder|ServerStorage|ServerScriptService)'"
+            r"|Unknown type '(?:Types|Inventory|Item)\.|Unknown global",
+            line,
+        ):
             continue  # snippets define things for the reader to use
         if found.group(1) == canary:
             caught = True
