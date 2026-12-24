@@ -893,7 +893,7 @@ local function new(rigs: { [string]: SceneRig.Rig }, data: ScenePlayer.SceneData
 		end)
 	end
 	-- A tube of fire between two points, redrawn every frame.
-	local function tube(color: Color3, see: number): (Vector3, Vector3, number) -> (), () -> ()
+	local function tube(color: Color3, see: number): ((Vector3, Vector3, number) -> (), () -> ())
 		local part = solid(Vector3.one, CFrame.new(), color, Enum.Material.Neon, Enum.PartType.Cylinder)
 		part.Transparency = see
 		return function(a: Vector3, b: Vector3, width: number)
@@ -918,7 +918,8 @@ local function new(rigs: { [string]: SceneRig.Rig }, data: ScenePlayer.SceneData
 	function effects.beam(e)
 		local rig, target = rigs[e.on], rigs[e.target]
 		local layers = { { rgb(255, 250, 235), 0, 0.5 }, { rgb(255, 170, 80), 0.35, 0.78 }, { Look.red, 0.62, 1.15 } }
-		local drawers, cleaners = {}, {}
+		local drawers: { (Vector3, Vector3, number) -> () } = {}
+		local cleaners: { () -> () } = {}
 		for i, layer in layers do
 			for part = 1, 3 do -- main, upper split, lower split
 				local draw, clean = tube(layer[1] :: Color3, (layer[2] :: number) + (if part > 1 then 0.1 else 0))

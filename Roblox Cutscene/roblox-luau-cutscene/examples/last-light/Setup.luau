@@ -163,7 +163,7 @@ local function setup(source: (string) -> string)
 			item:Destroy()
 		end
 	end
-	Lighting.ClockTime, Lighting.GeographicLatitude = 13.4, -48 -- key light from the camera side
+	Lighting.ClockTime, Lighting.GeographicLatitude = 13.4, 48 -- key light from the camera side
 	Lighting.GlobalShadows = true
 	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = 0.2, 0.3
 	Lighting.ExposureCompensation = 0
