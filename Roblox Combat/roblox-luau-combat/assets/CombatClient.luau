@@ -55,9 +55,9 @@ local function new(moves: { [string]: Fighter.Move }, openers: { [string]: strin
 		if not root or skip >= move.length then
 			return
 		end
-		local entry = playing[attacker]
-		if not entry then
-			entry = { track = nil, token = 0 }
+		local known = playing[attacker]
+		local entry: Playing = known or { track = nil, token = 0 }
+		if not known then
 			playing[attacker] = entry
 			attacker.Destroying:Once(function()
 				playing[attacker] = nil

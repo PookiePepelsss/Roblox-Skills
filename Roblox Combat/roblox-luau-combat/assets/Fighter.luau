@@ -66,7 +66,7 @@ export type Fighter = {
 	reset: () -> (),
 }
 
-local defaults: Rules = table.freeze({
+local defaults: Rules = {
 	buffer = 0.25,
 	chainWindow = 0.35,
 	parryWindow = 0.18,
@@ -80,7 +80,7 @@ local defaults: Rules = table.freeze({
 	comboMinimum = 0.35,
 	maxStunned = 3,
 	escapeTime = 0.8,
-})
+}
 
 local function new(moves: { [string]: Move }, openers: { [string]: string }, clock: () -> number, rules: Rules?): Fighter
 	local rule = rules or defaults
