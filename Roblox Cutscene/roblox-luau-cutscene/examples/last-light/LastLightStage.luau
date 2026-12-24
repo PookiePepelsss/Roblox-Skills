@@ -186,14 +186,14 @@ local function new(rigs: { [string]: SceneRig.Rig }, data: ScenePlayer.SceneData
 		light.Color, light.Range, light.Shadows = color, range, false
 		light.Parent = holder
 		live(seconds, function(_, u)
-			light.Brightness = power * (1 - u) ^ 2
+			light.Brightness = power * 0.45 * (1 - u) ^ 2
 		end, function()
 			holder:Destroy()
 		end)
 	end
 	-- A ring facing the camera, or lying on the ground.
 	local function ring(position: Vector3, fromSize: number, toSize: number, seconds: number, color: Color3, thick: number, ground: boolean?)
-		local plate = solid(Vector3.new(1, 0.05, 1), CFrame.new(position), Look.white)
+		local plate = solid(Vector3.new(1, 0.05, 1), CFrame.new(position.X, position.Y, if ground then position.Z else position.Z - 2.5), Look.white)
 		plate.Transparency = 1
 		local host: any
 		if ground then
@@ -230,7 +230,7 @@ local function new(rigs: { [string]: SceneRig.Rig }, data: ScenePlayer.SceneData
 				host.Size = UDim2.fromScale(grown, grown)
 				local camera = workspace.CurrentCamera
 				local pixels = if camera then camera.ViewportSize.Y / (2 * math.tan(math.rad(10)) * math.max(20, (camera.CFrame.Position - position).Magnitude)) else 20
-				stroke.Thickness = math.max(0.5, thick * pixels * (1 - u))
+				stroke.Thickness = math.max(0.5, thick * 0.55 * pixels * (1 - u) ^ 1.4)
 			end
 			stroke.Transparency = u ^ 2
 		end, function()
@@ -238,10 +238,11 @@ local function new(rigs: { [string]: SceneRig.Rig }, data: ScenePlayer.SceneData
 		end)
 	end
 	local function orb(position: Vector3, fromSize: number, toSize: number, seconds: number, color: Color3)
-		local ball = solid(Vector3.one, CFrame.new(position), color, Enum.Material.Neon, Enum.PartType.Ball)
-		live(seconds, function(_, u)
-			ball.Size = Vector3.one * (fromSize + (toSize - fromSize) * (1 - (1 - u) ^ 2))
-			ball.Transparency = u
+		-- behind the fighters: a flash should frame them, never cover them
+		local ball = solid(Vector3.one, CFrame.new(position.X, position.Y, -3 - toSize / 2), color, Enum.Material.Neon, Enum.PartType.Ball)
+		live(seconds * 0.7, function(_, u)
+			ball.Size = Vector3.one * (fromSize + (toSize - fromSize) * (1 - (1 - u) ^ 3))
+			ball.Transparency = u ^ 0.6
 		end, function()
 			ball:Destroy()
 		end)
@@ -582,10 +583,18 @@ local function new(rigs: { [string]: SceneRig.Rig }, data: ScenePlayer.SceneData
 		sparks(p, 10, color, 0.8, Vector3.new(back, 0.3, 0), 30)
 		sound("whoosh")
 	end
+	local function star(p: Vector3, size: number)
+		for i = 0, 2 do
+			local angle = i * math.pi / 3 + random:NextNumber(0, 1)
+			local d = Vector3.new(math.cos(angle), math.sin(angle), 0) * size * (if i == 0 then 1.5 else 0.9)
+			streak(p - d, p + d, 0.22 * size ^ 0.5, 0.16, Look.white)
+		end
+	end
 	function effects.clash(e)
 		local p = Vector3.new(e.x, e.y, 0)
 		shake(e.shake)
-		orb(p, 1, 7, 0.28, Look.white)
+		star(p + Vector3.new(0, 0, 1.5), 4)
+		orb(p, 1, 9, 0.28, Look.white)
 		glow(p, Look.white, 40, 9, 0.5)
 		ring(p, 2, 34, 0.55, Look.white, 1.1)
 		ring(p, 1, 22, 0.7, Look.blue, 0.6)
@@ -599,6 +608,7 @@ local function new(rigs: { [string]: SceneRig.Rig }, data: ScenePlayer.SceneData
 		chunks(Vector3.new(e.x, 0.3, 0), 18, 0.8, Vector3.new(0, 24, 0), 20, rgb(70, 62, 72), 1.6)
 	end
 	local function contact(p: Vector3, direction: number, color: Color3, scale: number)
+		star(p, 1.5 * scale)
 		orb(p, 0.4, 2.6 * scale, 0.12, Look.white)
 		ring(p, 0.6, 7 * scale, 0.22, color:Lerp(Look.white, 0.6), 0.34)
 		glow(p, color, 14 * scale, 5, 0.2)
