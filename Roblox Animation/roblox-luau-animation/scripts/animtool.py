@@ -33,6 +33,9 @@ ease (how a key eases toward the next): spline (flows through, default), in, out
 """
 import argparse
 import json
+import os
+import subprocess
+import shutil
 import math
 import sys
 
@@ -396,6 +399,16 @@ def draw(clip, t, view, size, scale):
     return image
 
 
+def play_anywhere(path):
+    """OpenCV writes MPEG-4 Part 2, which browsers and phones refuse. Re-encode when ffmpeg is here."""
+    if not shutil.which("ffmpeg"):
+        print("note: ffmpeg not found; this mp4 may not play in a browser (use a .gif to share)")
+        return
+    fresh = path + ".h264.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", fresh], check=True)
+    os.replace(fresh, path)
+
+
 def video(clip, out, view, slow, scale, fps=30):
     """Writes .mp4 or .gif; loops play three times. `slow` 3 plays at a third of the speed."""
     import cv2
@@ -416,6 +429,7 @@ def video(clip, out, view, slow, scale, fps=30):
                 writer = cv2.VideoWriter(out, cv2.VideoWriter_fourcc(*"mp4v"), fps, (frame.shape[1], frame.shape[0]))
             writer.write(frame)
         writer.release()
+        play_anywhere(out)
     print(f"wrote {out}: {clip.name}, {count / fps:.1f} s at {1 / slow:g}x speed")
 
 

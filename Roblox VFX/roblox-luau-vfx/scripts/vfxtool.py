@@ -15,6 +15,9 @@ Studio textures), or an "rbxassetid://..." the user supplied. Colors are "#rrggb
 """
 import argparse
 import json
+import os
+import subprocess
+import shutil
 import math
 import sys
 
@@ -309,6 +312,16 @@ def video(effect, out, light, eye, slow, fps=30):
     print(f"wrote {out}: {effect['name']}, {count / fps:.1f} s at {1 / slow:g}x speed")
 
 
+def play_anywhere(path):
+    """OpenCV writes MPEG-4 Part 2, which browsers and phones refuse. Re-encode when ffmpeg is here."""
+    if not shutil.which("ffmpeg"):
+        print("note: ffmpeg not found; this mp4 may not play in a browser (use a .gif to share)")
+        return
+    fresh = path + ".h264.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", fresh], check=True)
+    os.replace(fresh, path)
+
+
 def save_video(out, frames, fps):
     if out.endswith(".gif"):
         from PIL import Image
@@ -322,6 +335,7 @@ def save_video(out, frames, fps):
             writer = cv2.VideoWriter(out, cv2.VideoWriter_fourcc(*"mp4v"), fps, (frame.shape[1], frame.shape[0]))
         writer.write(frame[..., ::-1])
     writer.release()
+    play_anywhere(out)
 
 
 def check(effect):
