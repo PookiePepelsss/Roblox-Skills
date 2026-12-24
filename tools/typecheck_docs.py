@@ -74,7 +74,7 @@ def main(lsp: str, definitions: str) -> int:
     )
     problems, caught = [], False
     for line in (result.stdout + result.stderr).splitlines():
-        found = re.search(r"(Doc\d+)\.luau[(:](\d+)[,:]\d+\)?.*?:\s*(.*)", line)
+        found = re.search(r"(Doc\d+)\.luau(?: \[[^\]]*\])?[(:](\d+)[,:]\d+\)?.*?:\s*(.*)", line)
         if not found or found.group(1) not in origins:
             continue
         if re.search(r"Unknown require|unsupported path|LocalUnused|FunctionUnused|ImportUnused", line):
