@@ -4,11 +4,11 @@ Claude skills for Roblox development. Each folder holds the skill's source and a
 
 | Folder | Skill | What it does |
 |---|---|---|
-| `Luau Programming` | `roblox-luau-programming` | Writes and fixes strictly typed, optimized, secure Luau: tested save system, cooldowns, state machines, hitboxes, validated remotes, anti-exploit, performance patterns |
-| `Luau Reviewer` | `roblox-luau-reviewer` | Read-only audit for dupe exploits, security holes, free-model backdoors, performance problems, and deprecated APIs; ranked findings with stable IDs |
+| `Luau Programming` | `roblox-luau-programming` | Writes and fixes strictly typed, optimized, secure Luau: tested save system, cooldowns, state machines, hitboxes, rate limits, speed and fly checks, validated remotes, anti-exploit, performance patterns |
+| `Luau Reviewer` | `roblox-luau-reviewer` | Read-only audit for dupe exploits, security holes, free-model backdoors, performance problems, and deprecated APIs; follows client input across files, maps every remote, and is measured on a labelled benchmark |
 | `Roblox Testing` | `roblox-luau-testing` | Runs code to prove bugs: automated tests, remote fuzzing, race and dupe tests, DataStore failure simulation, a fake Roblox server that runs your real server modules without Studio, benchmarks, CI |
-| `Roblox Networking` | `roblox-luau-networking` | One typed remote registry with schema validation and rate limits, snapshot-plus-delta replication, buffer packing, prediction |
-| `Roblox Economy` | `roblox-luau-economy` | Dupe-proof currency and items: atomic idempotent ledger, unique item ids, scam-proof escrow trades, receipts, audits |
+| `Roblox Networking` | `roblox-luau-networking` | One typed remote registry with schema validation and rate limits, snapshot-plus-delta replication, buffer packing, client prediction, smooth motion from unreliable updates |
+| `Roblox Economy` | `roblox-luau-economy` | Dupe-proof currency and items: atomic idempotent ledger, unique item ids, scam-proof escrow trades, crash-safe trade saving, daily rewards, codes, receipts, audits |
 | `Roblox Profiler` | `roblox-luau-profiler` | Measures lag, heartbeat drops, ping, and memory leaks with the MicroProfiler and Developer Console, frame-time percentiles, then hands a measured fix plan over |
 | `Roblox Migration` | `roblox-luau-migration` | Upgrades old games in safe steps: an automatic codemod for deprecated APIs, strict mode, data-safe save migration, TestEZ to Jest |
 | `Roblox Cross-Server` | `roblox-luau-crossserver` | Teleports with ReservedServerId, party teleports, a ready matchmaking queue and global leaderboard, MemoryStore locks, MessagingService events, all idempotent and within limits |
