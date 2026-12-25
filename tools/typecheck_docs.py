@@ -24,9 +24,9 @@ def module(path: Path) -> dict:
 
 def main(lsp: str, definitions: str) -> int:
     shutil.rmtree(WORK, ignore_errors=True)
-    server, shared, vfx, tools = (WORK / name for name in ("server", "shared", "vfx", "tools"))
+    server, shared = (WORK / name for name in ("server", "shared"))
     assets = sorted(ROOT.glob("*/roblox-luau-*/assets/*.luau"))
-    for target in (server, shared, vfx, tools):
+    for target in (server, shared):
         target.mkdir(parents=True)
         for asset in assets:
             shutil.copy(asset, target / asset.name)
@@ -52,14 +52,9 @@ def main(lsp: str, definitions: str) -> int:
         "className": "DataModel",
         "children": [
             {
-                "name": "ServerStorage",
-                "className": "ServerStorage",
-                "children": [{"name": "AnimationTools", "className": "Folder", "children": [module(p) for p in sorted(tools.glob("*.luau"))]}],
-            },
-            {
                 "name": "ReplicatedStorage",
                 "className": "ReplicatedStorage",
-                "children": [{"name": "Shared", "className": "Folder", "children": shared_nodes + [{"name": "Vfx", "className": "Folder", "children": [module(p) for p in sorted(vfx.glob("*.luau"))]}]}],
+                "children": [{"name": "Shared", "className": "Folder", "children": shared_nodes}],
             },
             {
                 "name": "ServerScriptService",

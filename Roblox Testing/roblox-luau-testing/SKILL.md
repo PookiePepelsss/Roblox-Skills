@@ -34,7 +34,7 @@ The three Roblox skills form one loop, keyed by stable IDs so each step refers t
 
 Skip steps the user does not want; never mark an ID closed without its test passing or a re-review confirming it.
 
-Specialized skills in the same family: `roblox-luau-networking` (remote layer and replication), `roblox-luau-economy` (currency, items, trades, receipts), `roblox-luau-profiler` (runtime measurement), `roblox-luau-migration` (upgrading old code), `roblox-luau-crossserver` (teleports, matchmaking, MemoryStore, MessagingService), `roblox-luau-vfx` (visual effects).
+Specialized skills in the same family: `roblox-luau-networking` (remote layer and replication), `roblox-luau-economy` (currency, items, trades, receipts), `roblox-luau-profiler` (runtime measurement), `roblox-luau-migration` (upgrading old code), `roblox-luau-crossserver` (teleports, matchmaking, MemoryStore, MessagingService).
 
 When given reviewer findings, write one test per ID first and confirm it fails on the current code; a finding whose test passes is reported back as **Not reproduced** with what was tried.
 

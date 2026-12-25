@@ -33,13 +33,6 @@ jobs:
       - name: Deprecated-API lists in sync
         run: python3 tools/check_deprecated_sync.py
 
-      - name: Effects pass their checks and render
-        run: |
-          pip install -q numpy opencv-python-headless
-          vfx="Roblox VFX/roblox-luau-vfx"
-          python3 "$vfx/scripts/vfxtool.py" check "$vfx"/assets/effects/*.json
-          python3 "$vfx/scripts/vfxtool.py" preview "$vfx/assets/effects/Explosion.json" "$RUNNER_TEMP/boom.png" --frames 4
-
       - name: Packages match sources
         run: bash tools/check_packages.sh
 

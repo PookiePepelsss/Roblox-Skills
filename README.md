@@ -12,7 +12,6 @@ Claude skills for Roblox development. Each folder holds the skill's source and a
 | `Roblox Profiler` | `roblox-luau-profiler` | Measures lag, heartbeat drops, ping, and memory leaks with the MicroProfiler and Developer Console, frame-time percentiles, then hands a measured fix plan over |
 | `Roblox Migration` | `roblox-luau-migration` | Upgrades old games in safe steps: an automatic codemod for deprecated APIs, strict mode, data-safe save migration, TestEZ to Jest |
 | `Roblox Cross-Server` | `roblox-luau-crossserver` | Teleports with ReservedServerId, party teleports, a ready matchmaking queue and global leaderboard, MemoryStore locks, MessagingService events, all idempotent and within limits |
-| `Roblox VFX` | `roblox-luau-vfx` | 10 ready effects, a tool that renders effects to images or video and checks them without Studio, effect design (beats, layers, color, shape), painted textures, timeline player, camera shake, screen flash |
 
 ## How they work together
 
@@ -29,7 +28,7 @@ Download a `.skill` file and add it as a skill in Claude (where your plan and or
 
 ## Editing
 
-Edit the source folder, then run `bash tools/build.sh` to rebuild the `.skill` packages. To add a skill, add a line to `tools/skills.txt`. CI checks that packages match sources, that all skill code passes the linter, that the deprecated-API lists agree, runs each skill's self-test and unit tests, type-checks every module and every complete example in the docs, and checks every effect.
+Edit the source folder, then run `bash tools/build.sh` to rebuild the `.skill` packages. To add a skill, add a line to `tools/skills.txt`. CI checks that packages match sources, that all skill code passes the linter, that the deprecated-API lists agree, runs each skill's self-test and unit tests, and type-checks every module and every complete example in the docs.
 
 ## Limits
 
