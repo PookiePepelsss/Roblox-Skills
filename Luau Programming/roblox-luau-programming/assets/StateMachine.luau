@@ -13,7 +13,9 @@ export type StateMachine = {
 	get: () -> string,
 	can: (state: string) -> boolean,
 	change: (state: string) -> boolean, -- false (and nothing happens) when not allowed
-	force: (state: string) -> (), -- death, round reset: skips the allowed list
+	-- Death, round reset: skips the allowed list. Called inside a cleanup, it replaces the state
+	-- that was about to start.
+	force: (state: string) -> (),
 	destroy: () -> (),
 }
 
@@ -53,6 +55,16 @@ local function new(states: { [string]: State }, initial: string, scheduler: Sche
 
 	local enterState: (state: string, from: string?) -> ()
 
+	local leaving = false
+	local redirect: string? = nil -- set by a cleanup that asks for a different next state
+
+	local function runCleanup(finish: () -> ())
+		local ok, err = pcall(finish)
+		if not ok then
+			warn(`[StateMachine] cleanup of {current} failed: {err}`) -- must not block the change
+		end
+	end
+
 	local function leave()
 		if timer ~= nil then
 			schedule.cancel(timer)
@@ -61,8 +73,21 @@ local function new(states: { [string]: State }, initial: string, scheduler: Sche
 		local finish = cleanup
 		cleanup = nil
 		if finish then
-			finish()
+			leaving = true
+			runCleanup(finish)
+			leaving = false
 		end
+	end
+
+	local function move(target: string)
+		local from = current
+		leave()
+		local state = redirect or target
+		redirect = nil
+		if destroyed then
+			return -- the cleanup destroyed this machine
+		end
+		enterState(state, from)
 	end
 
 	function enterState(state: string, from: string?)
@@ -75,23 +100,22 @@ local function new(states: { [string]: State }, initial: string, scheduler: Sche
 			timer = schedule.delay(timeout.seconds, function()
 				if not destroyed and visit == thisVisit then
 					timer = nil
-					leave()
-					enterState(timeout.to, state)
+					move(timeout.to)
 				end
 			end)
 		end
 		if definition.enter then
 			local finish = definition.enter(from)
-			if visit == thisVisit then
+			if visit == thisVisit and not destroyed then
 				cleanup = finish
 			elseif finish then
-				finish() -- enter() already moved on to another state
+				runCleanup(finish) -- enter() already moved on, or destroyed the machine
 			end
 		end
 	end
 
 	local function can(state: string): boolean
-		return not destroyed and table.find(states[current].to, state) ~= nil
+		return not destroyed and not leaving and table.find(states[current].to, state) ~= nil
 	end
 
 	local function force(state: string)
@@ -99,9 +123,11 @@ local function new(states: { [string]: State }, initial: string, scheduler: Sche
 		if destroyed then
 			return
 		end
-		local from = current
-		leave()
-		enterState(state, from)
+		if leaving then
+			redirect = state -- called from a cleanup: go there instead, once the cleanup is done
+			return
+		end
+		move(state)
 	end
 
 	enterState(initial, nil)
@@ -121,8 +147,8 @@ local function new(states: { [string]: State }, initial: string, scheduler: Sche
 		force = force,
 		destroy = function()
 			if not destroyed then
-				leave()
 				destroyed = true
+				leave()
 			end
 		end,
 	}

@@ -15,7 +15,9 @@ type Payload = { full: boolean?, set: Values?, removed: { string }? }
 type Pending = { set: Values, removed: { [string]: true? } }
 
 export type Server = {
-	set: (player: Player, key: string, value: any) -> (), -- one player's own state; nil removes it
+	-- One player's own state. It wins over a shared value with the same key; nil removes it, which
+	-- brings the shared value back.
+	set: (player: Player, key: string, value: any) -> (),
 	setAll: (key: string, value: any) -> (), -- shared state, also sent to players who join later
 	stop: () -> (),
 }
@@ -54,6 +56,11 @@ function Replicator.server(deltaName: string, readyName: string): Server
 		end
 	end
 
+	-- Tables are always sent: they may have been changed in place.
+	local function isUnchanged(old: any, new: any): boolean
+		return old == new and type(new) ~= "table"
+	end
+
 	local function set(player: Player, key: string, value: any)
 		local values = own[player]
 		if not values then
@@ -63,14 +70,23 @@ function Replicator.server(deltaName: string, readyName: string): Server
 			values = {}
 			own[player] = values
 		end
+		if isUnchanged(values[key], value) then
+			return
+		end
 		values[key] = value
-		mark(player, key, value)
+		mark(player, key, if value == nil then shared[key] else value)
 	end
 
 	local function setAll(key: string, value: any)
+		if isUnchanged(shared[key], value) then
+			return
+		end
 		shared[key] = value
 		for player in ready do
-			mark(player, key, value)
+			local values = own[player]
+			if not values or values[key] == nil then
+				mark(player, key, value)
+			end
 		end
 	end
 
@@ -125,8 +141,15 @@ function Replicator.client(deltaName: string, readyName: string): Client
 	local observers: { [string]: { [(any) -> ()]: true? } } = {}
 
 	local function notify(key: string)
-		for handler in observers[key] or {} do
-			task.spawn(handler, values[key])
+		local handlers = observers[key]
+		if not handlers then
+			return
+		end
+		-- A clone: handlers may subscribe or unsubscribe while this runs.
+		for handler in table.clone(handlers) do
+			if handlers[handler] then
+				task.spawn(handler, values[key])
+			end
 		end
 	end
 

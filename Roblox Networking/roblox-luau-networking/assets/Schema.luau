@@ -170,12 +170,13 @@ function Schema.struct(fields: { [string]: Validator }): Validator
 	end
 end
 
--- Exact arity plus one validator per argument.
+-- One validator per argument, and no extra arguments. A missing argument counts as nil, so it
+-- passes only where the validator is optional.
 function Schema.args(...: Validator): (...unknown) -> boolean
 	local validators = { ... }
 	local expected = #validators
 	return function(...: unknown): boolean
-		if select("#", ...) ~= expected then
+		if select("#", ...) > expected then
 			return false
 		end
 		for index = 1, expected do

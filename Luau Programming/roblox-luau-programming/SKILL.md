@@ -41,7 +41,7 @@ Details: `references/performance.md`.
 
 - DataStores are server-only. Never expose DataStore access, keys, or save functions to the client; never accept a key, userId, or table from a client.
 - Key by stable UserId (`"Player_" .. userId`), never name.
-- Load once on `PlayerAdded`, hold data in a server-side table, never write on every change. Autosave on a staggered interval (about 60-300 s), on `PlayerRemoving`, and in `game:BindToClose` with a wait until all saves finish.
+- Load once on `PlayerAdded`, hold data in a server-side table, never write on every change. Autosave on a staggered interval (about 60-300 s), on `PlayerRemoving`, and in `game:BindToClose` with a wait until all saves finish, including those `PlayerRemoving` already started (the last player leaving is what closes a server).
 - `UpdateAsync` for any read-modify-write; never `GetAsync` then `SetAsync`.
 - Session locking: store a lock (a token unique per **session**, not just `JobId`, plus a timestamp) in the record, refuse or wait if another session holds it, save only while the record still holds our token, release on save, expire stale locks. Copy `assets/SessionStore.luau` instead of writing this again. Prefer ProfileStore when dependencies are allowed; otherwise implement the lock.
 - Failed load: kick the player or use a safe non-saving state. Never hand out default data that could overwrite real data. Per-player `loaded` flag; refuse to save without it.
@@ -111,7 +111,7 @@ When fixing review or test findings: fix in ID order, keep each fix minimal, lis
 
 ## Ready modules
 
-Copy these instead of writing them again; they are type-checked, and the pure ones are unit-tested in CI: `assets/SessionStore.luau` and `PlayerData.luau` (saving), `Cleaner.luau`, `Cooldowns.luau`, `StateMachine.luau`, `Hitbox.luau`. How they combine into combat, rounds, NPCs, and UI: `references/gameplay-systems.md`.
+Copy these instead of writing them again; they are type-checked and tested in CI, including full join, save, and shutdown runs on a fake server: `assets/SessionStore.luau` and `PlayerData.luau` (saving), `Cleaner.luau`, `Cooldowns.luau`, `StateMachine.luau`, `Hitbox.luau`. How they combine into combat, rounds, NPCs, and UI: `references/gameplay-systems.md`.
 
 ## Self-check (before replying)
 

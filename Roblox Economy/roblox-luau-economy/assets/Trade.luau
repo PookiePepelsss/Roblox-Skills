@@ -139,7 +139,12 @@ local function setOffer(trade: Trade, player: Player, offer: Offer, wallet: Ledg
 	for _, itemId in offer.items do
 		lockedItems[itemId] = trade.id
 	end
-	trade.offers[player] = offer
+	-- A copy: the caller's table could change after this check.
+	trade.offers[player] = {
+		balances = table.clone(offer.balances),
+		stacks = table.clone(offer.stacks),
+		items = table.clone(offer.items),
+	}
 	for participant in trade.accepted do
 		trade.accepted[participant] = false -- any change requires both to accept again
 	end
@@ -225,7 +230,18 @@ local function accept(
 	return "committed"
 end
 
--- Call on PlayerRemoving for any open trade the player is in.
+-- The player's open trade, for PlayerRemoving and for remote handlers: look the trade up from the
+-- sender instead of accepting a trade id from the client.
+local function forPlayer(player: Player): Trade?
+	return openByPlayer[player]
+end
+
+-- Check before selling, dropping, equipping, or crafting with an item.
+local function isLocked(itemId: string): boolean
+	return lockedItems[itemId] ~= nil
+end
+
+-- Call on PlayerRemoving with Trade.forPlayer(player).
 local function onPlayerLeft(trade: Trade, player: Player)
 	if trade.offers[player] ~= nil then
 		cancel(trade)
@@ -239,4 +255,6 @@ return table.freeze({
 	accept = accept,
 	cancel = cancel,
 	onPlayerLeft = onPlayerLeft,
+	forPlayer = forPlayer,
+	isLocked = isLocked,
 })

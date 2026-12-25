@@ -33,11 +33,12 @@ Rules:
 - `Net`, `Schema`, and `Replicator` live in `ReplicatedStorage.Shared` (the client needs `Net.remote`); handlers, prices, and violations stay in `ServerScriptService`.
 - A server-to-client-only remote gets `burst = 0` and no `Net.on`; client fires reach no handler. To count them as violations, add `Net.on(name, function() end)`: the schema and zero burst reject every call first.
 - Rate limits are per player, per remote. Size them to legitimate play plus a margin; log violations for a week before tightening.
+- `Schema.optional(...)` as a last argument may be left out of the call entirely. Extra arguments are always rejected.
 - Handlers receive values the schema already proved; they still apply game rules (cooldown, ownership, distance, cost) from server state.
 
 ## State replication
 
-`Replicator.server("StateDelta", "StateReady")` on the server, `Replicator.client(...)` on the client. The client asks for a snapshot after it starts listening, then receives deltas, so players who join late or load slowly never miss state. `view.observe("Coins", updateLabel)` runs now and on every change; clearing a key sends a removal (a `nil` inside a table is silently dropped by remotes).
+`Replicator.server("StateDelta", "StateReady")` on the server, `Replicator.client(...)` on the client. The client asks for a snapshot after it starts listening, then receives deltas, so players who join late or load slowly never miss state. `view.observe("Coins", updateLabel)` runs now and on every change; clearing a key sends a removal (a `nil` inside a table is silently dropped by remotes). A player's own value wins over a shared value with the same key; clearing the own value brings the shared one back. Setting a plain value to what it already is sends nothing.
 
 ## Handler shape
 

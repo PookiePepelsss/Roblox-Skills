@@ -16,10 +16,38 @@ export type Options = {
 
 local sight = RaycastParams.new()
 sight.FilterType = Enum.RaycastFilterType.Exclude
+sight.RespectCanCollide = true -- trigger zones and decoration are not walls
 
+local function characterOf(part: Instance): (Model?, Humanoid?)
+	local model = part:FindFirstAncestorOfClass("Model")
+	-- A held weapon or accessory can be its own model inside the character.
+	while model do
+		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			return model, humanoid
+		end
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	return nil, nil
+end
+
+-- True when level geometry stands between them. Other characters do not block: otherwise a
+-- player hides behind a teammate, and a swing into a crowd hits only the front row.
 local function blocked(from: Vector3, target: BasePart, ignore: { Instance }): boolean
-	sight.FilterDescendantsInstances = ignore
-	return workspace:Raycast(from, target.Position - from, sight) ~= nil
+	const maxCharactersInWay = 8
+	for _ = 1, maxCharactersInWay do
+		sight.FilterDescendantsInstances = ignore
+		local hit = workspace:Raycast(from, target.Position - from, sight)
+		if not hit then
+			return false
+		end
+		local bystander = characterOf(hit.Instance)
+		if not bystander then
+			return true
+		end
+		ignore[#ignore + 1] = bystander
+	end
+	return false
 end
 
 -- Yields for the active window. `onHit` runs once per character and must not yield.
@@ -41,8 +69,7 @@ local function sweep(attacker: Model, options: Options, onHit: (target: Model, h
 			break -- the attacker died or left mid-swing
 		end
 		for _, part in workspace:GetPartBoundsInBox(root.CFrame * options.offset, options.size, overlap) do
-			local target = part:FindFirstAncestorOfClass("Model")
-			local humanoid = if target then target:FindFirstChildOfClass("Humanoid") else nil
+			local target, humanoid = characterOf(part)
 			if not target or not humanoid or seen[target] or humanoid.Health <= 0 then
 				continue
 			end
@@ -61,7 +88,7 @@ local function sweep(attacker: Model, options: Options, onHit: (target: Model, h
 			onHit(target, humanoid)
 		end
 		if sample < samples then
-			task.wait(options.seconds / samples)
+			task.wait(options.seconds / (samples - 1)) -- the last check lands on the last active frame
 		end
 	end
 	return hits

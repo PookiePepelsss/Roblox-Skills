@@ -29,6 +29,19 @@ local function remember(id: string): boolean
 	return true
 end
 
+-- Game servers send tables. Open Cloud can only send text, so its messages arrive as JSON.
+local function readEnvelope(data: any): Envelope?
+	local envelope = data
+	if type(data) == "string" then
+		local ok, decoded = pcall(HttpService.JSONDecode, HttpService, data)
+		envelope = if ok then decoded else nil
+	end
+	if type(envelope) ~= "table" or type(envelope.id) ~= "string" then
+		return nil
+	end
+	return envelope
+end
+
 local Messenger = {}
 
 -- Publishes `body` with an id. Returns false if too large or the call failed (caller decides).
@@ -51,8 +64,8 @@ end
 -- Subscribes with duplicate dropping and an error boundary. Returns the connection, or nil on failure.
 function Messenger.subscribe(topic: string, handler: (body: any, envelope: Envelope) -> ()): RBXScriptConnection?
 	local ok, connection = pcall(MessagingService.SubscribeAsync, MessagingService, topic, function(message: any)
-		local envelope = message.Data
-		if type(envelope) ~= "table" or type(envelope.id) ~= "string" then
+		local envelope = readEnvelope(message.Data)
+		if not envelope then
 			return
 		end
 		if not remember(envelope.id) then

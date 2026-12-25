@@ -109,6 +109,19 @@ describe("SessionStore", function()
 		expect(world.store.data.P.lock).toBeNil()
 	end)
 
+	it("reports the last transform run, not an earlier one, when another server interferes", function()
+		local world: World
+		world = newWorld({
+			betweenTransforms = function()
+				world.store.data.P.lock = nil -- the other server released between the two runs
+			end,
+		})
+		world.store.data.P = { data = { coins = 4 }, lock = { token = "other", time = 1000 } }
+		local outcome, data = world.sessions.acquire("P", "A")
+		expect(outcome).toBe("ok")
+		expect((data :: any).coins).toBe(4)
+	end)
+
 	it("only lets the owner unlock", function()
 		local world = newWorld()
 		world.sessions.acquire("P", "A")
@@ -124,6 +137,54 @@ describe("SessionStore", function()
 		world.sessions.acquire("P", "A")
 		world.sessions.save("P", "A", { coins = 2 }, true)
 		expect(world.store.data.P.tag).toBe("keep")
+	end)
+end)
+
+describe("SessionStore under random failures", function()
+	-- Many servers, crashes, lost answers, and expiring locks. The rule that prevents every
+	-- rollback dupe: a session never loads data older than the last save that was confirmed.
+	it("never loads data older than a confirmed save, in 300 random histories", function()
+		for seed = 1, 300 do
+			math.randomseed(seed)
+			local world = newWorld({ repeatTransform = seed % 2 == 0 })
+			local confirmed, tokens = 0, 0
+			local live: { { token: string, value: number } } = {}
+			for _ = 1, 120 do
+				world.clock.time += math.random(0, 120)
+				if math.random() < 0.15 then
+					world.store:failNext(math.random(1, 4))
+				end
+				if math.random() < 0.15 then
+					world.store:loseNextResponses(math.random(1, 4))
+				end
+				if #live == 0 or math.random() < 0.3 then
+					tokens += 1
+					local outcome, data = world.sessions.acquire("P", `t{tokens}`)
+					if outcome == "ok" then
+						local loaded = if data then data.value else 0
+						assert(loaded >= confirmed, `seed {seed}: loaded {loaded} after {confirmed} was confirmed`)
+						live[#live + 1] = { token = `t{tokens}`, value = loaded }
+					end
+				else
+					local index = math.random(1, #live)
+					local session = live[index]
+					local release = math.random() < 0.5
+					-- Progress builds on what this session loaded, so a stale session writes a low number.
+					session.value += 1
+					local outcome = world.sessions.save("P", session.token, { value = session.value }, release)
+					if outcome == "ok" then
+						confirmed = math.max(confirmed, session.value)
+					end
+					if release or outcome == "lost" then
+						table.remove(live, index)
+					end
+				end
+				-- The other way a session ends: its server crashes without a word.
+				if #live > 0 and math.random() < 0.05 then
+					table.remove(live, math.random(1, #live))
+				end
+			end
+		end
 	end)
 end)
 

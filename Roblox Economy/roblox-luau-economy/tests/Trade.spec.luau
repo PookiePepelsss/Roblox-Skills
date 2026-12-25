@@ -94,10 +94,97 @@ describe("Trade", function()
 		Trade.cancel(again :: any)
 	end)
 
+	it("keeps its own copy of an offer", function()
+		local s = setup()
+		local mine = offer(10)
+		Trade.setOffer(s.trade, s.a, mine, s.wallets[s.a])
+		mine.balances.Coins = 0
+		expect(s.trade.offers[s.a].balances.Coins).toBe(10)
+		Trade.cancel(s.trade)
+	end)
+
+	it("finds a player's open trade, so PlayerRemoving can cancel it", function()
+		local s = setup()
+		expect(Trade.forPlayer(s.a)).toBe(s.trade)
+		Trade.cancel(s.trade)
+		expect(Trade.forPlayer(s.a)).toBeNil()
+	end)
+
+	it("knows which items are held in a trade", function()
+		local s = setup()
+		local sword = next(s.wallets[s.a].items) :: string
+		Trade.setOffer(s.trade, s.a, offer(nil, { sword }), s.wallets[s.a])
+		expect(Trade.isLocked(sword)).toBe(true)
+		Trade.cancel(s.trade)
+		expect(Trade.isLocked(sword)).toBe(false)
+	end)
+
 	it("cancels when a player leaves", function()
 		local s = setup()
 		Trade.onPlayerLeft(s.trade, s.a)
 		expect(s.trade.state).toBe("cancelled")
+	end)
+end)
+
+describe("Trade under random play", function()
+	it("keeps every coin and item exactly once, in 200 random markets", function()
+		for seed = 1, 200 do
+			math.randomseed(seed)
+			local players: { any } = {}
+			local wallets: { [any]: Ledger.Wallet } = {}
+			for index = 1, 4 do
+				local player = { name = `s{seed}p{index}` } :: any
+				local wallet = Ledger.newWallet()
+				Ledger.apply(wallet, "seed", {
+					reason = "seed",
+					balances = { Coins = 100 },
+					stacks = { Potion = 5 },
+					addItems = { Ledger.newItem("Sword", "seed", `s{seed}i{index}`) },
+				}, limits)
+				players[index], wallets[player] = player, wallet
+			end
+			for step = 1, 80 do
+				local player = players[math.random(1, 4)]
+				local other = players[math.random(1, 4)]
+				local trade = Trade.forPlayer(player)
+				if not trade then
+					Trade.open(player, other, 60, `s{seed}t{step}`)
+				elseif math.random() < 0.5 then
+					local items: { string } = {}
+					for itemId in wallets[player].items do
+						if math.random() < 0.5 then
+							items[#items + 1] = itemId
+						end
+					end
+					Trade.setOffer(trade, player, { balances = { Coins = math.random(1, 120) }, stacks = { Potion = math.random(1, 6) }, items = items }, wallets[player])
+				elseif math.random() < 0.9 then
+					Trade.accept(trade, player, trade.revision - math.random(0, 1), wallets, limits)
+				else
+					Trade.onPlayerLeft(trade, player)
+				end
+			end
+			local coins, potions = 0, 0
+			local seen: { [string]: boolean } = {}
+			local items = 0
+			for _, player in players do
+				local wallet = wallets[player]
+				coins += wallet.balances.Coins or 0
+				potions += wallet.stacks.Potion or 0
+				for itemId in wallet.items do
+					assert(not seen[itemId], `seed {seed}: {itemId} exists twice`)
+					seen[itemId] = true
+					items += 1
+				end
+				local open = Trade.forPlayer(player)
+				if open then
+					Trade.cancel(open)
+				end
+			end
+			assert(coins == 400 and potions == 20 and items == 4, `seed {seed}: totals {coins} {potions} {items}`)
+			for itemId in seen do
+				assert(not Trade.isLocked(itemId), `seed {seed}: {itemId} is still locked`)
+			end
+		end
 	end)
 end)
 

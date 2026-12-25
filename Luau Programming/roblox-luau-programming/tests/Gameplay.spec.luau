@@ -142,6 +142,70 @@ describe("StateMachine", function()
 		expect(order).toEqual({ "B cleaned" })
 	end)
 
+	it("lets a cleanup redirect to another state without stranding it", function()
+		local cleaned: { string } = {}
+		local machine: StateMachine.StateMachine
+		machine = StateMachine.new({
+			Alive = {
+				to = { "Stunned" },
+				enter = function()
+					return function()
+						machine.force("Dead")
+					end
+				end,
+			},
+			Stunned = { to = {} },
+			Dead = {
+				to = { "Alive" },
+				enter = function()
+					return function()
+						cleaned[#cleaned + 1] = "Dead"
+					end
+				end,
+			},
+		}, "Alive")
+		machine.change("Stunned")
+		expect(machine.get()).toBe("Dead")
+		expect(cleaned).toEqual({})
+		machine.change("Alive")
+		expect(cleaned).toEqual({ "Dead" })
+	end)
+
+	it("cleans up a state whose enter() destroys the machine", function()
+		local cleaned = 0
+		local machine: StateMachine.StateMachine
+		machine = StateMachine.new({
+			A = { to = { "B" } },
+			B = {
+				to = {},
+				enter = function()
+					machine.destroy()
+					return function()
+						cleaned += 1
+					end
+				end,
+			},
+		}, "A")
+		machine.change("B")
+		expect(cleaned).toBe(1)
+	end)
+
+	it("still changes state when a cleanup errors", function()
+		local machine = StateMachine.new({
+			A = {
+				to = { "B" },
+				enter = function()
+					return function()
+						error("bad cleanup")
+					end
+				end,
+			},
+			B = { to = { "A" } },
+		}, "A")
+		expect(machine.change("B")).toBe(true)
+		expect(machine.get()).toBe("B")
+	end)
+
 	it("rejects a typo in the graph at startup", function()
 		expect(function()
 			StateMachine.new({ Idle = { to = { "Atack" } } }, "Idle")

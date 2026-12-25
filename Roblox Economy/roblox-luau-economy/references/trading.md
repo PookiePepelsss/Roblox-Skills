@@ -6,7 +6,8 @@
 2. Each side sets an offer through a validated remote; the server checks ownership now and locks offered items in escrow (an item can be in one open trade).
 3. Any offer change clears both acceptances and raises `trade.revision`. Send the revision with every offer update, and have the client send back the one it is showing: `Trade.accept(trade, player, revision, wallets, limits)` refuses a stale one. Clearing acceptances alone is not enough: a scammer swaps the offer just before the victim clicks, and the click then lands on the new offer. Also disable the accept button for about 3 s after a change (UX only).
 4. On the second accept, the server re-validates both wallets and applies both sides with `Ledger.applyPair` in one block with no yield.
-5. Leaving, disconnecting, a failed re-validation, or the lifetime running out cancels and releases locks. Call `Trade.sweep()` every few seconds from one server loop so abandoned trades free their items even if nobody touches them again.
+5. Wire it from the sender, not from ids the client sends: `Trade.forPlayer(player)` finds the open trade, for the offer and accept remotes and for `PlayerRemoving`. Other systems check `Trade.isLocked(itemId)` before they sell, drop, or craft an item.
+6. Leaving, disconnecting, a failed re-validation, or the lifetime running out cancels and releases locks. Call `Trade.sweep()` every few seconds from one server loop so abandoned trades free their items even if nobody touches them again.
 
 ## Persisting a committed trade
 

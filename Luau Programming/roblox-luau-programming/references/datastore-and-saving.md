@@ -28,17 +28,24 @@ Copy `assets/SessionStore.luau` (locking and safe writes, unit-tested) and `asse
 | Flags are reset inside the transform | Roblox may run a transform more than once; stale flags report the wrong outcome |
 | The slot is reserved before the first yield | Two loads race for one player |
 | Leaving during the load unlocks | The player is locked out for five minutes |
+| Shutdown waits for saves that leaving players already started, not only for current players | The last player's leaving closes the server: they are gone from the player list, so a loop over it saves nobody and the save in flight is cut off |
+| Every write passes the user id as `UpdateAsync`'s second result | Roblox cannot match a deletion request to the record; a write without it clears the tag |
 
 ```lua
 --!strict
 -- ServerScriptService/Server/Main.server.luau
 local PlayerData = require(script.Parent.PlayerData)
 
-PlayerData.loaded:Connect(function(player: Player, data: PlayerData.PlayerData)
-	-- build leaderstats and UI state from data here
+PlayerData.loaded:Connect(function(player: Player)
+	local data = PlayerData.get(player)
+	if data then
+		-- build leaderstats and UI state from data here
+	end
 end)
-PlayerData.start()
+PlayerData.start() -- after connecting, or players already in the server are missed
 ```
+
+`loaded` passes only the player on purpose: BindableEvents and remotes copy tables, so a table sent through one is a copy, and changes to it are never saved.
 
 ## Wiring a developer product
 
@@ -68,7 +75,7 @@ Replace the placeholder ProductId with the real one from the developer dashboard
 - **Receipt growth:** `receipts` grows with purchases. Prune very old ids on schema migrations only if you accept that Roblox may, in rare cases, resend an old unprocessed receipt.
 - **Lock expiry:** 300 s must comfortably exceed the longest gap between lock refreshes (autosave every 120-150 s plus retry time). Each autosave refreshes the lock time, so a live server never looks stale; a crashed server's lock expires after five minutes, which is the worst-case wait for that player.
 - **Corrupt data on load:** the module kicks and unlocks without writing. Do not auto-repair what you cannot explain.
-- **Tested:** `SessionStore` is unit-tested against an in-memory store (two servers, same-server rejoin, expiry, failures, repeated transforms). `PlayerData` is type-checked; confirm it once in a live test server, since Studio cannot reproduce two servers.
+- **Tested:** `SessionStore` is unit-tested against an in-memory store (two servers, same-server rejoin, expiry, failures, repeated transforms). `PlayerData` is tested end to end on a fake Roblox server (join, rejoin, autosave, takeover, lost responses, purchases, shutdown with a save in flight). Still confirm your edited copy once in a live test server: real limits and latency are not simulated.
 - **Upgrading from a `jobId` lock** (earlier versions of this skill): old locks simply expire after five minutes. Shut down old servers when you deploy, so both versions do not run together.
 
 ## Migrations

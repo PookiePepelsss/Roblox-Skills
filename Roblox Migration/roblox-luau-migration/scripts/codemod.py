@@ -20,6 +20,8 @@ SAFE = [
     (re.compile(CALL + r"spawn(?=\s*\()"), "task.defer"),
     (re.compile(r":connect(?=\s*\()"), ":Connect"),
     (re.compile(r":disconnect(?=\s*\()"), ":Disconnect"),
+    (re.compile(r":findFirstChild(?=\s*\()"), ":FindFirstChild"),
+    (re.compile(r":getChildren(?=\s*\()"), ":GetChildren"),
     (re.compile(r"\bgame\.Workspace\b"), "workspace"),
     (re.compile(CALL + r"unpack(?=\s*\()"), "table.unpack"),
     (re.compile(r"\bcollectgarbage\(\s*\"count\"\s*\)"), "gcinfo()"),
@@ -32,29 +34,37 @@ REVIEW = [
     (re.compile(r"\bwhile\s+(?:task\.)?wait\s*\("), "while wait() do: replace polling with an event, or while true with task.wait at the end"),
     (re.compile(r"\bBody(?:Velocity|Position|Gyro|Force|Thrust|AngularVelocity)\b"), "body mover: use a constraint and tune it again"),
     (re.compile(r"FindPartOnRay|FindPartsInRegion3"), "old spatial query: workspace:Raycast or GetPartBoundsInBox"),
+    (re.compile(r"[Hh]umanoid\w*:LoadAnimation"), "Humanoid:LoadAnimation: load on the Animator inside the Humanoid"),
+    (re.compile(r":GetMouse\s*\("), "GetMouse: UserInputService, or the Input Action System"),
+    (re.compile(r":(?:clone|destroy|remove)\s*\("), "lowercase method: Clone/Destroy if this is an Instance; leave it if it is your own class"),
     (re.compile(r"\bSetAsync\s*\("), "SetAsync: see data-migration.md; never swap this mechanically"),
 ]
 # Strings and comments, longest forms first, so code inside them is left alone.
 OPAQUE = re.compile(
-    r"--\[(=*)\[.*?\]\1\]|--[^\n]*|\[(=*)\[.*?\]\2\]|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'",
+    r"--\[(=*)\[.*?\]\1\]|--[^\n]*|\[(=*)\[.*?\]\2\]|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`",
     re.S,
 )
 
 
-def transform(text: str) -> str:
+def transform(text: str, own_names: list) -> str:
     out, last = [], 0
     count_literal = SAFE[-1]
     text = count_literal[0].sub(count_literal[1], text)  # needs to see its own string argument
     for match in OPAQUE.finditer(text):
-        out.append(swap(text[last : match.start()]))
-        out.append(match.group(0))
+        out.append(swap(text[last : match.start()], own_names))
+        found = match.group(0)
+        if found.startswith("`"):  # only the {code} parts of an interpolated string are code
+            found = re.sub(r"(?<!\\)\{[^{}]*\}", lambda part: swap(part.group(0), own_names), found)
+        out.append(found)
         last = match.end()
-    out.append(swap(text[last:]))
+    out.append(swap(text[last:], own_names))
     return "".join(out)
 
 
-def swap(code: str) -> str:
+def swap(code: str, own_names: list) -> str:
     for pattern, replacement in SAFE[:-1]:
+        if any(rf"{CALL}{name}(?=" in pattern.pattern for name in own_names):
+            continue
         code = pattern.sub(replacement, code)
     return code
 
@@ -75,9 +85,8 @@ def main(argv) -> int:
         before = path.read_text(encoding="utf-8")
         names = shadowed(before)
         if names:
-            print(f"SKIP {path}: defines its own {', '.join(names)}; convert by hand")
-            continue
-        after = transform(before)
+            print(f"KEEP {path}: defines its own {', '.join(names)}; those calls are left alone")
+        after = transform(before, names)
         if after != before:
             changed += 1
             if write:
@@ -95,7 +104,7 @@ def main(argv) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
         print(__doc__)
         sys.exit(2)
     sys.exit(main(sys.argv[1:]))

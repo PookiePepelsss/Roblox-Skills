@@ -10,7 +10,7 @@ export type Lock = { token: string, time: number }
 export type Record = { data: { [string]: any }?, lock: Lock?, [string]: any }
 
 export type Store = {
-	UpdateAsync: (self: any, key: string, transform: (old: any) -> any) -> any,
+	UpdateAsync: (self: any, key: string, transform: (old: any) -> ...any) -> any,
 }
 
 export type Config = {
@@ -19,6 +19,9 @@ export type Config = {
 	attempts: number, -- tries per request
 	now: () -> number, -- os.time in production
 	wait: (seconds: number) -> (), -- task.wait in production
+	-- The player ids a key belongs to, so Roblox can point a deletion request at the record.
+	-- Every write has to repeat them: a write without them clears the tag.
+	userIds: ((key: string) -> { number })?,
 }
 
 export type Outcome = "ok" | "locked" | "lost" | "failed"
@@ -35,6 +38,10 @@ export type SessionStore = {
 
 local function new(config: Config): SessionStore
 	local store = config.store
+
+	local function ownersOf(key: string): { number }?
+		return if config.userIds then config.userIds(key) else nil
+	end
 
 	local function retry(operation: () -> ()): boolean
 		for attempt = 1, config.attempts do
@@ -53,8 +60,9 @@ local function new(config: Config): SessionStore
 	local function acquire(key: string, token: string): (Outcome, { [string]: any }?)
 		local blocked = false
 		local data: { [string]: any }? = nil
+		local owners = ownersOf(key)
 		local ok = retry(function()
-			store:UpdateAsync(key, function(old: Record?): Record?
+			store:UpdateAsync(key, function(old: Record?): (Record?, { number }?)
 				-- Transforms can run more than once: set every flag on every run.
 				blocked = false
 				data = nil
@@ -62,12 +70,12 @@ local function new(config: Config): SessionStore
 				local lock = if old then old.lock else nil
 				if lock and lock.token ~= token and now - lock.time < config.lockSeconds then
 					blocked = true
-					return nil -- cancels the write; the other session's record is untouched
+					return nil, nil -- cancels the write; the other session's record is untouched
 				end
 				local record: Record = old or {}
 				record.lock = { token = token, time = now }
 				data = record.data
-				return record
+				return record, owners
 			end)
 		end)
 		if not ok then
@@ -78,19 +86,20 @@ local function new(config: Config): SessionStore
 
 	local function save(key: string, token: string, data: { [string]: any }, release: boolean): Outcome
 		local lost = false
+		local owners = ownersOf(key)
 		local ok = retry(function()
-			store:UpdateAsync(key, function(old: Record?): Record?
+			store:UpdateAsync(key, function(old: Record?): (Record?, { number }?)
 				lost = false
 				local lock = if old then old.lock else nil
 				-- No lock is as bad as someone else's: another session may have loaded, saved,
 				-- and left since ours expired, and its data is newer than ours.
 				if not old or not lock or lock.token ~= token then
 					lost = true
-					return nil
+					return nil, nil
 				end
 				old.data = data
 				old.lock = if release then nil else { token = token, time = config.now() }
-				return old
+				return old, owners
 			end)
 		end)
 		if not ok then
@@ -100,14 +109,15 @@ local function new(config: Config): SessionStore
 	end
 
 	local function unlock(key: string, token: string)
+		local owners = ownersOf(key)
 		retry(function()
-			store:UpdateAsync(key, function(old: Record?): Record?
+			store:UpdateAsync(key, function(old: Record?): (Record?, { number }?)
 				local lock = if old then old.lock else nil
 				if not old or not lock or lock.token ~= token then
-					return nil
+					return nil, nil
 				end
 				old.lock = nil
-				return old
+				return old, owners
 			end)
 		end)
 	end

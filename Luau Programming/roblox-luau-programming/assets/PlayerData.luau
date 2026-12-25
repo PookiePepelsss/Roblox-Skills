@@ -42,9 +42,16 @@ local store = SessionStore.new({
 	wait = function(seconds: number)
 		task.wait(seconds)
 	end,
+	userIds = function(key: string): { number }
+		return { tonumber(string.match(key, "%d+$")) :: number }
+	end,
 })
 local sessions: { [Player]: Session } = {}
 local loadedEvent = Instance.new("BindableEvent")
+-- Loads and final saves still talking to the DataStore. Shutdown waits for these as well as for
+-- `sessions`: the last player's leaving removes their session before their save has landed.
+local inFlight = 0
+local closing = false
 
 -- migrations[n]: version n to n + 1
 local migrations: { [number]: (data: { [string]: any }) -> () } = {
@@ -135,6 +142,9 @@ local function write(player: Player, session: Session, release: boolean): boolea
 	while session.saving do
 		task.wait(0.1)
 	end
+	if not session.loaded then
+		return false -- the save we waited for found that another server owns this player
+	end
 	session.saving = true
 	local outcome = store.save(session.key, session.token, deepCopy(session.data), release)
 	session.saving = false
@@ -153,6 +163,7 @@ local function releaseSession(player: Player)
 		return
 	end
 	sessions[player] = nil
+	inFlight += 1
 	local autosave = session.autosave
 	if autosave and autosave ~= coroutine.running() then
 		-- Let a save that is already in flight finish; cancelling it would leave `saving` set.
@@ -162,6 +173,7 @@ local function releaseSession(player: Player)
 		task.cancel(autosave)
 	end
 	write(player, session, true)
+	inFlight -= 1
 end
 
 local function startAutosave(player: Player, session: Session)
@@ -180,10 +192,7 @@ local function reject(player: Player, session: Session, message: string)
 	player:Kick(message)
 end
 
-local function onPlayerAdded(player: Player)
-	if sessions[player] then
-		return
-	end
+local function load(player: Player)
 	local key = `Player_{player.UserId}`
 	-- Reserve the slot before any yield so a duplicate event cannot start a second load.
 	local session: Session = {
@@ -232,7 +241,18 @@ local function onPlayerAdded(player: Player)
 	session.data = data
 	session.loaded = true
 	startAutosave(player, session)
-	loadedEvent:Fire(player, data)
+	-- Only the player: a BindableEvent would hand listeners a copy of the data, and changes to a
+	-- copy are never saved. They call PlayerData.get(player).
+	loadedEvent:Fire(player)
+end
+
+local function onPlayerAdded(player: Player)
+	if sessions[player] or closing then
+		return
+	end
+	inFlight += 1
+	load(player)
+	inFlight -= 1
 end
 
 local PlayerData = {}
@@ -279,21 +299,18 @@ function PlayerData.start()
 	end
 
 	game:BindToClose(function()
-		local pending = 0
+		closing = true
 		for player in table.clone(sessions) do
-			pending += 1
-			task.spawn(function()
-				releaseSession(player)
-				pending -= 1
-			end)
+			task.spawn(releaseSession, player)
 		end
-		local deadline = os.clock() + 25 -- BindToClose gives up at 30 s
-		while pending > 0 and os.clock() < deadline do
+		local deadline = os.clock() + 28 -- the server is gone 30 s after closing starts
+		while inFlight > 0 and os.clock() < deadline do
 			task.wait(0.1)
 		end
 	end)
 end
 
+-- Fires with the player once their data is ready.
 PlayerData.loaded = loadedEvent.Event
 
 return table.freeze(PlayerData)
