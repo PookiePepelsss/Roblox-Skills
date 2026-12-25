@@ -5,7 +5,7 @@ description: Design and build high-quality Roblox VFX - ability effects, slashes
 
 # Roblox Luau VFX
 
-Strong effects are designed like animation: a readable shape, a clear sequence (anticipation, build-up, impact, release, dissipation), contrast in value and timing, and layers that each do one job. This skill designs effects that way and builds them with Roblox's real tools within real limits. Code follows `roblox-luau-programming` rules; motion timing follows `roblox-luau-animation`.
+Strong effects are designed like animation: a readable shape, a clear sequence (anticipation, build-up, impact, release, dissipation), contrast in value and timing, and layers that each do one job. This skill designs effects that way and builds them with Roblox's real tools within real limits. Code follows `roblox-luau-programming` rules.
 
 ## Fast path
 

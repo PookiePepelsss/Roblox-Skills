@@ -10,8 +10,6 @@ Tested building blocks in `assets/`, and how they fit together. Copy the module;
 | `Hitbox.luau` | `Touched` damage, single `GetPartsInPart` checks, client-reported hits |
 | `SessionStore.luau`, `PlayerData.luau` | Hand-written saving (`datastore-and-saving.md`) |
 
-For a full combat system (combos, blocking, parries, previewed moves) use `roblox-luau-combat`; the modules here suit a single weapon or tool.
-
 ## An attack, end to end
 
 1. **Client:** the input action checks local state for feel, plays the animation, the effect, and hit stop at once, and fires `Attack` with no arguments that matter.

@@ -65,15 +65,15 @@ Origins: `HitSpark`, the slash arcs, `ChargeUp`, `EnergyBeam`, `Heal`, `DashBurs
 | `arcs` | Crescent slash: `from`/`to` degrees, `tilt`; open it with `Width0`/`Width1` tweens and sweep it with a `turn` step |
 | `emission: 0` | Smoke and debris that darken the background; glows need it |
 
-## Pairing with the animation library
+## Pairing with animation markers
 
-| Clip marker (`roblox-luau-animation`) | Effect |
+| Moment in the animation | Effect |
 |---|---|
-| `SwordSlash1` `Hit` | `SlashArc` on the swing, `HitSpark` at the contact point |
-| `SwordSlash2` / `SpinSlash` `Hit` | `SlashArcLeft` / `SpinArc`, plus `HitSpark` |
-| `SwordSlam` `Hit` | `GroundSlam` |
-| `PunchJab`, `PunchCross`, `Uppercut`, `Kick` `Hit` | `HitSpark` |
-| `CastSpell` `Charge` / `Release` | `ChargeUp` (cancel its handle on release) / `EnergyBeam` |
-| `Dash` start | `DashBurst` |
+| Right-to-left swing | `SlashArc` on the swing, `HitSpark` at the contact point |
+| Return swing / full spin | `SlashArcLeft` / `SpinArc`, plus `HitSpark` |
+| Overhead slam lands | `GroundSlam` |
+| Punch or kick lands | `HitSpark` |
+| Cast charges / releases | `ChargeUp` (cancel its handle on release) / `EnergyBeam` |
+| Dash starts | `DashBurst` |
 
-Start `SlashArc` about 0.03 s before the `Hit` marker so the crescent peaks on contact, and add the clip's hit stop on the same frame. A crescent that sweeps against the blade reads as wrong at once: match its direction, and look at both together with `roblox-luau-combat`'s `movetool.py`.
+Start `SlashArc` about 0.03 s before the `Hit` marker so the crescent peaks on contact, and add the animation's hit stop on the same frame. A crescent that sweeps against the blade reads as wrong at once, so match its direction.

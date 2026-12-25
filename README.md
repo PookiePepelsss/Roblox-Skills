@@ -12,9 +12,7 @@ Claude skills for Roblox development. Each folder holds the skill's source and a
 | `Roblox Profiler` | `roblox-luau-profiler` | Measures lag, heartbeat drops, ping, and memory leaks with the MicroProfiler and Developer Console, frame-time percentiles, then hands a measured fix plan over |
 | `Roblox Migration` | `roblox-luau-migration` | Upgrades old games in safe steps: an automatic codemod for deprecated APIs, strict mode, data-safe save migration, TestEZ to Jest |
 | `Roblox Cross-Server` | `roblox-luau-crossserver` | Teleports with ReservedServerId, party teleports, MemoryStore matchmaking and locks, MessagingService events, all idempotent and within limits |
-| `Roblox Animation` | `roblox-luau-animation` | 30 ready clips for R15 and R6 made from motion capture, a converter for 2,500 more free recordings, a tool that renders animations to images or video and checks them without Studio, principles and timing tables, Animator playback, Animation Graphs, procedural layers |
 | `Roblox VFX` | `roblox-luau-vfx` | 10 ready effects, a tool that renders effects to images or video and checks them without Studio, effect design (beats, layers, color, shape), painted textures, timeline player, camera shake, screen flash |
-| `Roblox Combat` | `roblox-luau-combat` | Melee combat from one file per move: animation, effects, hitbox, damage, and reaction rendered together as a video, frame data and stunlock checks, 9 ready moves, server-authoritative combos, blocking, parries, guard break. Needs the animation and VFX skills |
 
 ## How they work together
 
@@ -31,11 +29,7 @@ Download a `.skill` file and add it as a skill in Claude (where your plan and or
 
 ## Editing
 
-Edit the source folder, then run `bash tools/build.sh` to rebuild the `.skill` packages. To add a skill, add a line to `tools/skills.txt`. CI checks that packages match sources, that all skill code passes the linter, that the deprecated-API lists agree, runs each skill's self-test and unit tests, type-checks every module and every complete example in the docs, and checks every animation clip, effect, and combat move.
-
-## Credits
-
-Most animation clips are adapted from motion capture. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+Edit the source folder, then run `bash tools/build.sh` to rebuild the `.skill` packages. To add a skill, add a line to `tools/skills.txt`. CI checks that packages match sources, that all skill code passes the linter, that the deprecated-API lists agree, runs each skill's self-test and unit tests, type-checks every module and every complete example in the docs, and checks every effect.
 
 ## Limits
 

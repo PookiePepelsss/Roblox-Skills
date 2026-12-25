@@ -5,7 +5,7 @@
 - **Clients play effects; the server never builds them.** The server sends one small event per cast through the networking registry (`roblox-luau-networking`): effect name, origin CFrame or attacker and target, and `workspace:GetServerTimeNow()` at cast.
 - **The caster plays immediately** on input (prediction) and the server confirms the cast; other clients play on the event and pass `startAt = workspace:GetServerTimeNow() - castTime`, so everyone sees the peak together. The timeline drops one-shot steps that are already past and jumps tweens to where they should be.
 - Effects never decide anything: damage and hits stay server-side. An effect that shows a hit the server rejected is a cosmetic misprediction, so keep predicted effects short.
-- Time hits to animation markers on the caster (`roblox-luau-animation`): the marker triggers the effect, the server decides the damage.
+- Time hits to animation markers on the caster: the marker triggers the effect, the server decides the damage.
 
 ```lua
 --!strict
