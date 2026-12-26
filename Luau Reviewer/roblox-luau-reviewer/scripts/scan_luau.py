@@ -416,7 +416,7 @@ def scan(path: Path, methods: set = frozenset()):
 
     has_remote = re.search(REMOTE, joined) is not None
     if not any(l.strip() == "--!strict" for l in lines[:3]):
-        add(1, "SEC-07", "Low", "no --!strict: weaker type guarantees")
+        add(1, "SEC-07", "Low", "no --!strict: report only if the rest of the project uses it")
     unquoted = without_comments(src, keep_strings=False)
     if re.search(r"\bloadstring\b", unquoted):
         add(unquoted[: unquoted.index("loadstring")].count("\n") + 1, "SEC-01", "Critical", "loadstring: arbitrary code execution")

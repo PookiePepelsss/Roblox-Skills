@@ -5,7 +5,7 @@ description: Design and build dupe-proof Roblox economies and player data in Lua
 
 # Roblox Luau Economy
 
-Most dupes are design bugs: two sources of truth, a balance change split across a yield, or two saves that must both happen. This skill designs the data so those cannot occur, then builds it with `roblox-luau-programming` rules (`--!strict`, current APIs, server authority, session-locked saves via its `datastore-and-saving.md`).
+Most dupes are design bugs: two sources of truth, a balance change split across a yield, or two saves that must both happen. This skill designs the data so those cannot occur, then builds it with `roblox-luau-programming` rules (`--!strict` for new files, current APIs, server authority, session-locked saves via its `datastore-and-saving.md`).
 
 ## Five rules
 

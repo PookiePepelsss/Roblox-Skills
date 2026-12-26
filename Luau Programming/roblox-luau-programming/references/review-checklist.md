@@ -4,7 +4,7 @@ Use when reviewing or auditing existing Roblox code. Report findings ranked by t
 
 ## Blockers (fix first)
 
-- [ ] No `--!strict`, or `any` used as a shortcut.
+- [ ] A service, member, enum item, or function that does not exist (`scripts/check_api.py`).
 - [ ] Remote handler trusts a client value (damage, price, position, userId, key, table).
 - [ ] Remote handler can error on a bad payload, or leaks details back to the client.
 - [ ] `InvokeClient`, `loadstring`, or authoritative values read from client-editable places.
@@ -27,6 +27,7 @@ Use when reviewing or auditing existing Roblox code. Report findings ranked by t
 
 ## Polish
 
+- [ ] `any` used as a shortcut; a new module without `--!strict` in a project that uses it.
 - [ ] Comments say what, not why. Placeholder names (`data`, `temp`).
 - [ ] Nested nil-check pyramids that `if local` would flatten (if status allows).
 - [ ] Functions large enough to flag for decomposition.

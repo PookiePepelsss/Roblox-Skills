@@ -11,4 +11,8 @@ if echo "$out" | grep -q "^FAIL"; then
   echo "$out" | grep -v "^ok"
   exit 1
 fi
+if ! unknown=$(python3 "Luau Programming/roblox-luau-programming/scripts/check_api.py" "${files[@]}"); then
+  echo "$unknown"
+  exit 1
+fi
 echo "all skill code passes the linter (${#files[@]} files)"

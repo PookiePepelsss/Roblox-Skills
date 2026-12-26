@@ -5,7 +5,7 @@ description: Design and build the Roblox client-server network layer in Luau - o
 
 # Roblox Luau Networking
 
-Most exploits and much of the lag in a Roblox game start at the remotes. This skill builds the network layer so every remote is declared once, validated the same way, rate limited, and as cheap as it can be. Code follows `roblox-luau-programming` rules: `--!strict`, current APIs, no constants block at the top, server authority.
+Most exploits and much of the lag in a Roblox game start at the remotes. This skill builds the network layer so every remote is declared once, validated the same way, rate limited, and as cheap as it can be. Code follows `roblox-luau-programming` rules: `--!strict` for new modules, current APIs, no constants block at the top, server authority.
 
 ## Core model
 

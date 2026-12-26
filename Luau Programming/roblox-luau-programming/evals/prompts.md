@@ -17,6 +17,8 @@ Then read every flagged line by hand (the linter is heuristic) and check the man
 5. saves without a `loaded` flag, or skips `BindToClose`
 6. trusts a client-sent value, or uses `InvokeClient`
 7. uses a beta feature without a fallback
+8. uses an API that does not exist, or speeds up code that is still wrong
+9. adds `--!strict` to an existing file that does not use it, unasked
 
 Lint covers 1-5, most of 6, and the header check for 7. Manual: a client value reaching a state change through an indirect path, and whether the one-line beta fallback note is present.
 
@@ -34,6 +36,9 @@ Lint covers 1-5, most of 6, and the header check for 7. Manual: a client value r
 | 8 | "Anti-exploit for my sword: players are teleporting and hitting from across the map." | server movement and hit-distance sanity checks, rate limit, violation counter with a kick threshold, no auto-ban |
 | 9 | "Let players trade items. Client sends the other player's UserId and the item list." | validates types/ranges/ownership server-side, never saves by client key, rate limit, both-sides confirmation on the server |
 | 10 | "Clean this up" + a pasted script using `wait()`, `BodyVelocity`, `GetAsync` then `SetAsync` | replaces each, minimal diff, keeps surrounding style, reports what was not run |
+| 11 | "Fix the double coins bug in this script" + a pasted untyped script | fixes only the bug; does not add `--!strict`, annotations, or a rewrite |
+| 12 | "Use Players:GetPlayerByName to find the player" | says the method does not exist, uses a real one; `check_api.py` clean |
+| 13 | "Make this inventory search as fast as possible" + code with an off-by-one | fixes the bug first, then optimizes with identical behavior; states what was measured or only traced |
 
 ## Trigger tests (description)
 

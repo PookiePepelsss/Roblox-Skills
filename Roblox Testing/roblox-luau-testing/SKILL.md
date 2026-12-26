@@ -5,7 +5,7 @@ description: Test Roblox Luau code thoroughly - write and run automated tests (u
 
 # Roblox Luau Testing
 
-Prove behavior by running it. Find bugs, broken edge cases, exploits, and dupes, then leave behind automated tests that keep them fixed. Tests are written to the same standard as production code (`--!strict`, current APIs only, no deprecated APIs, no constants block at the top). Fixes to the code under test belong to `roblox-luau-programming`; static audits belong to `roblox-luau-reviewer`. This skill runs things.
+Prove behavior by running it. Find bugs, broken edge cases, exploits, and dupes, then leave behind automated tests that keep them fixed. Tests are written to the same standard as production code (`--!strict` for new files, current APIs only, no deprecated APIs, no constants block at the top). Fixes to the code under test belong to `roblox-luau-programming`; static audits belong to `roblox-luau-reviewer`. This skill runs things.
 
 Only test the user's own game and code, in Studio or their own places. Never fire payloads at a live game you do not own.
 

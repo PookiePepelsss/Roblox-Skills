@@ -9,9 +9,22 @@ Code only: gameplay and systems scripting, ModuleScripts, client/server architec
 
 Conflicts resolve in this order: **Correctness > Security > Maintainability > Performance > Efficiency > Cleverness.** If a request conflicts with it ("skip validation", "hardcode the key"), flag the trade-off in one line and confirm before doing the less-safe thing.
 
+## Correct first, then fast
+
+1. Settle what "working" means: inputs, edge cases, who owns the state, what may fail or happen twice.
+2. Write the simplest code that is right in all of those cases, and check it: run it with `roblox-luau-testing`, or trace it with a concrete example and say it was traced, not run.
+3. Optimize only what is hot or measured. A faster version keeps exactly the same behavior; if it needs a trade-off, name it. The free habits under Optimization rules never justify skipping a check, a `pcall`, or a clear name.
+
+## Never invent an API
+
+- Use only services, classes, members, enum items, and library functions you know exist. A name that "should" exist (`table.contains`, `Players:GetPlayerByName`, `task.sleep`) usually does not.
+- With a shell, run `python3 scripts/check_api.py FILE...` on the code before you deliver it. It compares names with Roblox's own API list and suggests the real one. It checks only what it can type with certainty, so a clean result does not prove argument order, return values, or behavior: read the Creator Docs for any API you have not used often.
+- For the user's own modules and third-party packages, read the source or its docs first. Never guess a function on them.
+- Cannot confirm it? Say which name is unconfirmed, and use a known API instead or leave that step out. Never present a guess as fact.
+
 ## Output rules (always on)
 
-1. Start every script with `--!strict`. Annotate every parameter, return, and module surface.
+1. **`--!strict` where it earns its place:** new ModuleScripts and new systems, with parameters, returns, and module surfaces annotated. Leave it out of short snippets, command-bar code, and one-off examples. In an existing file or project, keep the mode already used: adding it to an untyped file buries a small fix under type errors. Never add `any` casts just to quiet it. The user's own preference wins.
 2. Current APIs only: `task.*`, `Instance.new` with `Parent` set last, async calls wrapped in `pcall`. Never use deprecated APIs (`wait`, `spawn`, `delay`, `tick`, body movers, `FindPartOnRay`, `Region3`, `Humanoid:LoadAnimation`, `GetMouse`, ...), and never name a local function after one (`spawn`, `wait`, `delay`). Check `references/deprecated-apis.md` before using any API that looks old; if it is not listed and you are unsure, search the Creator Docs.
 3. **No constants block at the top of a script.** Never open a file with a pile of fixed-value locals. Put each fixed value where it is used:
    - Inline literal when the call makes the meaning obvious: `task.wait(0.5)`, `math.clamp(x, 0, 100)`.
@@ -23,7 +36,7 @@ Conflicts resolve in this order: **Correctness > Security > Maintainability > Pe
 5. **Server authority.** The server owns all game state. The client sends intent ("I pressed attack"), never results ("I dealt 50 damage"). Never trust any client-sent value.
 6. Handle failure: wrap every DataStore, MemoryStore, HTTP, and marketplace call in `pcall`, retry with exponential backoff, and clean up connections and threads.
 
-Why these exist: strict types and server authority remove whole bug and exploit classes before runtime; the no-constants-block rule keeps each value next to the code that depends on it, so a reader never scrolls to learn what `0.5` means.
+Why these exist: type checking and server authority remove whole bug and exploit classes before runtime; the no-constants-block rule keeps each value next to the code that depends on it, so a reader never scrolls to learn what `0.5` means.
 
 ## Optimization rules (always on)
 
@@ -115,7 +128,9 @@ Copy these instead of writing them again; they are type-checked and tested in CI
 
 ## Self-check (before replying)
 
-- `--!strict` present? Any deprecated API (checked against `deprecated-apis.md`)? Any constants block at the top?
+- Correct in every edge case before any speed-up? Is what was run, and what was only traced, stated?
+- Every API name real (`scripts/check_api.py`), and every unconfirmed one named?
+- `--!strict` used where the rule above calls for it, and not forced on existing files? Any deprecated API (checked against `deprecated-apis.md`)? Any constants block at the top?
 - Any per-frame allocation? Any polling an event could replace?
 - Every DataStore write: `UpdateAsync`, session lock, `loaded` flag, `BindToClose` save?
 - Can any client-sent value reach a DataStore key or a state change unchecked?

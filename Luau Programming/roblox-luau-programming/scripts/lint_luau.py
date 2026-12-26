@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Heuristic checker for the roblox-luau-programming fail criteria.
 
-Usage: python3 lint_luau.py FILE_OR_MARKDOWN [...]
+Usage: python3 lint_luau.py [--existing] FILE_OR_MARKDOWN [...]
+--existing: for edits to a project that does not use --!strict; its absence is not a failure.
 Markdown files are scanned by their ```lua / ```luau fenced blocks (each block is
 checked as its own script). Heuristics, not a parser: read every flag manually.
 Exit code 1 when any file has a failure.
@@ -116,14 +117,14 @@ def hot_blocks(lines):
         yield i, body
 
 
-def check(name: str, src: str):
+def check(name: str, src: str, needs_strict: bool = True):
     problems = []
     if re.match(r"\s*(?:--!strict\s*)?--\s*(?:OLD|BAD)\b", src):
         return problems  # deliberate before-example in documentation
     lines = src.splitlines()
     code_lines = without_comments(src).splitlines()
     first = next((l.strip() for l in lines if l.strip()), "")
-    if first != "--!strict" and not any(l.strip() == "--!strict" for l in lines[:3]):
+    if needs_strict and first != "--!strict" and not any(l.strip() == "--!strict" for l in lines[:3]):
         problems.append("missing --!strict at top")
 
     def reassigned(line: str) -> bool:
@@ -190,10 +191,12 @@ def check(name: str, src: str):
 
 def main(argv):
     failed = False
+    needs_strict = "--existing" not in argv
+    argv = [arg for arg in argv if arg != "--existing"]
     for arg in argv:
         path = Path(arg)
         for name, src in blocks_of(path):
-            problems = check(name, src)
+            problems = check(name, src, needs_strict)
             if problems:
                 failed = True
                 print(f"FAIL {name}")
